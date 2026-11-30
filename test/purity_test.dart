@@ -50,6 +50,8 @@ const Set<String> _safePackages = <String>{
   'intl',
   'clock',
   'shared_preferences',
+  // Pure Dart SVG glyphs, drawn by flutter_svg, which has no plugin block.
+  'hugeicons',
 };
 
 /// What each guarded directory may import, beyond its own siblings.

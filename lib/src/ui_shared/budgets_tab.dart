@@ -11,6 +11,7 @@ import 'package:intl/intl.dart';
 import '../core/ledger.dart';
 import '../core/models.dart';
 import 'palette.dart';
+import 'app_icon.dart';
 
 class BudgetsTab extends StatelessWidget {
   const BudgetsTab({
@@ -219,7 +220,7 @@ class _MonthNavigatorBar extends StatelessWidget {
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: <Widget>[
           IconButton(
-            icon: const Icon(Icons.chevron_left_rounded),
+            icon: const AppIcon(HugeIcons.strokeRoundedArrowLeft01),
             tooltip: 'Previous month',
             onPressed: onPreviousMonth,
           ),
@@ -258,7 +259,7 @@ class _MonthNavigatorBar extends StatelessWidget {
             ),
           ),
           IconButton(
-            icon: const Icon(Icons.chevron_right_rounded),
+            icon: const AppIcon(HugeIcons.strokeRoundedArrowRight01),
             tooltip: 'Next month',
             onPressed: onNextMonth,
           ),
@@ -482,7 +483,7 @@ class _CategoryBudgetCard extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: <Widget>[
                         if (summary.isOverBudget) ...<Widget>[
-                          Icon(Icons.warning_amber_rounded, size: 14, color: statusColor),
+                          AppIcon(HugeIcons.strokeRoundedAlert02, size: 14, color: statusColor),
                           const SizedBox(width: 4),
                         ],
                         Text(
@@ -498,7 +499,7 @@ class _CategoryBudgetCard extends StatelessWidget {
                   if (onViewTransactions != null) ...<Widget>[
                     const SizedBox(width: 4),
                     IconButton(
-                      icon: const Icon(Icons.arrow_forward_ios_rounded, size: 14),
+                      icon: const AppIcon(HugeIcons.strokeRoundedArrowRight01, size: 14),
                       visualDensity: VisualDensity.compact,
                       tooltip: 'View transactions',
                       onPressed: onViewTransactions,
@@ -734,7 +735,7 @@ class _UnbudgetedCategoryTile extends StatelessWidget {
               ),
             ),
             OutlinedButton.icon(
-              icon: const Icon(Icons.add, size: 14),
+              icon: const AppIcon(HugeIcons.strokeRoundedAdd01, size: 14),
               label: const Text('Set budget'),
               style: OutlinedButton.styleFrom(
                 visualDensity: VisualDensity.compact,
@@ -870,7 +871,7 @@ class _BudgetEditorSheetState extends State<_BudgetEditorSheet> {
                 ),
               ),
               IconButton(
-                icon: const Icon(Icons.close),
+                icon: const AppIcon(HugeIcons.strokeRoundedCancel01),
                 onPressed: () => Navigator.of(context).pop(),
               ),
             ],
@@ -893,7 +894,7 @@ class _BudgetEditorSheetState extends State<_BudgetEditorSheet> {
                 ),
                 child: Row(
                   children: <Widget>[
-                    Icon(Icons.lightbulb_outline, size: 16, color: theme.colorScheme.primary),
+                    AppIcon(HugeIcons.strokeRoundedBulb, size: 16, color: theme.colorScheme.primary),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(

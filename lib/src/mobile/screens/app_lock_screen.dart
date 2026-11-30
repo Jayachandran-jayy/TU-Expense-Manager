@@ -4,6 +4,7 @@ library;
 import 'package:flutter/material.dart';
 
 import '../services/app_lock_service.dart';
+import '../../ui_shared/app_icon.dart';
 
 /// Full-screen lock barrier requiring biometric or device passcode authentication.
 class AppLockScreen extends StatefulWidget {
@@ -62,8 +63,8 @@ class _AppLockScreenState extends State<AppLockScreen> {
                       width: 2,
                     ),
                   ),
-                  child: Icon(
-                    Icons.lock_outline_rounded,
+                  child: AppIcon(
+                    HugeIcons.strokeRoundedSquareLock02,
                     size: 48,
                     color: primary,
                   ),
@@ -87,7 +88,7 @@ class _AppLockScreenState extends State<AppLockScreen> {
                 const SizedBox(height: 40),
                 FilledButton.icon(
                   onPressed: _attemptUnlock,
-                  icon: const Icon(Icons.fingerprint_rounded, size: 22),
+                  icon: const AppIcon(HugeIcons.strokeRoundedFingerPrint, size: 22),
                   label: const Text('Unlock with Biometrics / PIN'),
                   style: FilledButton.styleFrom(
                     padding: const EdgeInsets.symmetric(

@@ -14,7 +14,10 @@ import '../core/ledger.dart';
 import '../core/models.dart';
 import '../core/splits.dart';
 import 'palette.dart';
+import 'dashed_box.dart';
 import 'shared_controls.dart';
+import 'theme.dart';
+import 'app_icon.dart';
 
 
 /// Asks before [count] transactions are deleted. False for a dismissed dialog,
@@ -417,14 +420,14 @@ class _SearchFieldState extends State<_SearchField> {
       decoration: InputDecoration(
         isDense: true,
         hintText: 'Search notes or merchants',
-        prefixIcon: const Icon(Icons.search),
+        prefixIcon: const AppIcon(HugeIcons.strokeRoundedSearch01),
         // Driven by the shell's value rather than the controller's: this widget
         // repaints when the shell rebuilds, and the shell is what knows the
         // query changed.
         suffixIcon: widget.value.isEmpty
             ? null
             : IconButton(
-                icon: const Icon(Icons.close),
+                icon: const AppIcon(HugeIcons.strokeRoundedCancel01),
                 tooltip: 'Clear search',
                 onPressed: () {
                   _controller.clear();
@@ -463,7 +466,7 @@ class _SortSheet extends StatelessWidget {
             ListTile(
               title: Text(option.label),
               trailing: option == selected
-                  ? Icon(Icons.check, color: theme.colorScheme.primary)
+                  ? AppIcon(HugeIcons.strokeRoundedTick02, color: theme.colorScheme.primary)
                   : null,
               onTap: () => Navigator.pop(context, option),
             ),
@@ -486,8 +489,8 @@ class _DismissBackground extends StatelessWidget {
         color: theme.colorScheme.errorContainer,
         borderRadius: BorderRadius.circular(12),
       ),
-      child: Icon(
-        Icons.delete_outline,
+      child: AppIcon(
+        HugeIcons.strokeRoundedDelete02,
         color: theme.colorScheme.onErrorContainer,
       ),
     );
@@ -526,24 +529,24 @@ class _EmptyLedgerState extends StatelessWidget {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
 
-    final (IconData icon, String title, String? defaultDetail) = switch (reason) {
+    final (HugeIconData icon, String title, String? defaultDetail) = switch (reason) {
       EmptyReason.ledgerEmpty => (
-          Icons.receipt_long_outlined,
+          HugeIcons.strokeRoundedInvoice01,
           'No transactions yet',
           'Scan your SMS inbox, or paste a bank alert to test the parser.',
         ),
       EmptyReason.search => (
-          Icons.search_off,
+          HugeIcons.strokeRoundedSearchRemove,
           'No transactions match this search',
           null,
         ),
       EmptyReason.facets => (
-          Icons.filter_alt_off_outlined,
+          HugeIcons.strokeRoundedFilterRemove,
           'No transactions match these filters',
           null,
         ),
       EmptyReason.month => (
-          Icons.calendar_month_outlined,
+          HugeIcons.strokeRoundedCalendar03,
           'Nothing in ${periodLabel(months)} yet',
           'Transactions appear here as your bank texts arrive.',
         ),
@@ -552,54 +555,61 @@ class _EmptyLedgerState extends StatelessWidget {
 
     return ListView(
       // A scrollable child keeps pull-to-refresh working on an empty list.
-      padding: const EdgeInsets.all(32),
+      padding: const EdgeInsets.fromLTRB(16, 24, 16, 32),
       children: <Widget>[
-        SizedBox(height: reason == EmptyReason.ledgerEmpty ? 120 : 100),
-        Icon(icon, size: 64, color: theme.colorScheme.outline),
-        const SizedBox(height: 16),
-        Text(
-          title,
-          textAlign: TextAlign.center,
-          style: theme.textTheme.titleMedium,
+        SizedBox(height: reason == EmptyReason.ledgerEmpty ? 64 : 48),
+        DashedBox(
+          child: Column(
+            children: <Widget>[
+              AppIcon(icon, size: 64, color: theme.colorScheme.primary),
+              const SizedBox(height: 16),
+              Text(
+                title,
+                textAlign: TextAlign.center,
+                style: theme.textTheme.titleMedium,
+              ),
+              if (detail != null) ...<Widget>[
+                const SizedBox(height: 8),
+                Text(
+                  detail,
+                  textAlign: TextAlign.center,
+                  style: theme.textTheme.bodyMedium
+                      ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+                ),
+              ],
+              const SizedBox(height: 20),
+              // An empty ledger gets an explicit add button so manual entry is immediate
+              // even if the user didn't notice the + in the bottom bar. An empty *month*
+              // gets "Show all months" rather than "Clear filters", because clearing would
+              // reset to the very month that is empty — a button that visibly does
+              // nothing reads as a bug.
+              if (reason == EmptyReason.ledgerEmpty && onAddTransaction != null)
+                Center(
+                  child: FilledButton.tonalIcon(
+                    onPressed: onAddTransaction,
+                    icon: const AppIcon(HugeIcons.strokeRoundedAdd01),
+                    label: const Text('Add transaction'),
+                  ),
+                )
+              else if (reason == EmptyReason.month)
+                Center(
+                  child: FilledButton.tonalIcon(
+                    onPressed: onShowAllMonths,
+                    icon: const AppIcon(HugeIcons.strokeRoundedCalendarSync),
+                    label: const Text('Show all months'),
+                  ),
+                )
+              else if (reason != EmptyReason.ledgerEmpty)
+                Center(
+                  child: FilledButton.tonalIcon(
+                    onPressed: onClear,
+                    icon: const AppIcon(HugeIcons.strokeRoundedCancel01),
+                    label: const Text('Clear filters'),
+                  ),
+                ),
+            ],
+          ),
         ),
-        if (detail != null) ...<Widget>[
-          const SizedBox(height: 8),
-          Text(
-            detail,
-            textAlign: TextAlign.center,
-            style: theme.textTheme.bodySmall,
-          ),
-        ],
-        const SizedBox(height: 20),
-        // An empty ledger gets an explicit add button so manual entry is immediate
-        // even if the user didn't notice the FAB in the corner. An empty *month*
-        // gets "Show all months" rather than "Clear filters", because clearing would
-        // reset to the very month that is empty — a button that visibly does
-        // nothing reads as a bug.
-        if (reason == EmptyReason.ledgerEmpty && onAddTransaction != null)
-          Center(
-            child: FilledButton.tonalIcon(
-              onPressed: onAddTransaction,
-              icon: const Icon(Icons.add),
-              label: const Text('Add transaction'),
-            ),
-          )
-        else if (reason == EmptyReason.month)
-          Center(
-            child: FilledButton.tonalIcon(
-              onPressed: onShowAllMonths,
-              icon: const Icon(Icons.event_repeat_outlined),
-              label: const Text('Show all months'),
-            ),
-          )
-        else if (reason != EmptyReason.ledgerEmpty)
-          Center(
-            child: FilledButton.tonalIcon(
-              onPressed: onClear,
-              icon: const Icon(Icons.clear),
-              label: const Text('Clear filters'),
-            ),
-          ),
       ],
     );
   }
@@ -780,15 +790,10 @@ class _TransactionTile extends StatelessWidget {
       elevation: 0,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: BorderSide(
-          color: selected
-              ? theme.colorScheme.primary
-              : theme.colorScheme.outlineVariant.withValues(
-                  alpha: theme.brightness == Brightness.dark ? 0.25 : 0.5,
-                ),
-          width: selected ? 1.5 : 1,
-        ),
+        borderRadius: BorderRadius.circular(AppRadius.field),
+        side: selected
+            ? BorderSide(color: theme.colorScheme.primary, width: 1.5)
+            : BorderSide.none,
       ),
       color: selected
           ? theme.colorScheme.primaryContainer.withValues(alpha: 0.6)
@@ -800,15 +805,15 @@ class _TransactionTile extends StatelessWidget {
         contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
         leading: selected
             ? Container(
-                width: 44,
-                height: 44,
+                width: 48,
+                height: 48,
                 decoration: BoxDecoration(
                   color: theme.colorScheme.primary,
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(AppRadius.tile),
                 ),
                 alignment: Alignment.center,
-                child: Icon(
-                  Icons.check,
+                child: AppIcon(
+                  HugeIcons.strokeRoundedTick02,
                   color: theme.colorScheme.onPrimary,
                   size: 22,
                 ),
@@ -817,7 +822,7 @@ class _TransactionTile extends StatelessWidget {
                 category: txn.categoryName,
                 explicitIcon: txn.categoryIcon,
                 isCredit: txn.isCredit,
-                size: 44,
+                size: 48,
               ),
         title: Text(
           txn.merchant,
@@ -851,13 +856,7 @@ class _TransactionTile extends StatelessWidget {
                     borderRadius: BorderRadius.circular(8),
                     color: needsCategory
                         ? theme.colorScheme.errorContainer
-                        : theme.colorScheme.surfaceContainerHighest,
-                    border: Border.all(
-                      color: needsCategory
-                          ? theme.colorScheme.error.withValues(alpha: 0.4)
-                          : theme.colorScheme.outlineVariant.withValues(alpha: 0.3),
-                      width: 0.8,
-                    ),
+                        : theme.colorScheme.surfaceContainerHigh,
                   ),
                   child: Text(
                     !needsCategory
@@ -882,8 +881,8 @@ class _TransactionTile extends StatelessWidget {
                 // ellipsising instead of shouldering the amount off the tile.
                 if (txn.hasNote) ...<Widget>[
                   const SizedBox(width: 6),
-                  Icon(
-                    Icons.sticky_note_2_outlined,
+                  AppIcon(
+                    HugeIcons.strokeRoundedNote,
                     size: 14,
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
@@ -911,9 +910,7 @@ class _TransactionTile extends StatelessWidget {
           style: theme.textTheme.titleMedium?.copyWith(
             fontWeight: FontWeight.bold,
             letterSpacing: -0.3,
-            color: txn.isCredit
-                ? credColor
-                : theme.colorScheme.onSurface,
+            color: txn.isCredit ? credColor : expenseColor(theme),
           ),
         ),
       ),

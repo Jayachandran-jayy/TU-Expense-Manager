@@ -15,24 +15,27 @@ import '../core/ledger.dart';
 import '../core/models.dart';
 import '../core/splits.dart';
 import 'compare_months_screen.dart';
+import 'dashed_box.dart';
 import 'palette.dart';
 import 'shared_controls.dart';
+import 'theme.dart';
+import 'app_icon.dart';
 
 /// The ways the breakdown card can draw the same period.
 ///
 /// [icon] is what the collapsed selector and the empty state show; [label] is
 /// what the menu spells each option as.
 enum DashboardView {
-  pie('Pie chart', Icons.pie_chart_outline),
-  bars('Ranked bars', Icons.bar_chart_outlined),
-  trend('Spend over time', Icons.show_chart),
-  compareMonths('Compare months', Icons.stacked_bar_chart_outlined),
-  table('Category list', Icons.view_list_outlined);
+  pie('Pie chart', HugeIcons.strokeRoundedPieChart),
+  bars('Ranked bars', HugeIcons.strokeRoundedChartColumn),
+  trend('Spend over time', HugeIcons.strokeRoundedChartLineData01),
+  compareMonths('Compare months', HugeIcons.strokeRoundedChartBarStacked),
+  table('Category list', HugeIcons.strokeRoundedListView);
 
   const DashboardView(this.label, this.icon);
 
   final String label;
-  final IconData icon;
+  final HugeIconData icon;
 }
 
 /// Which views make sense for [months].
@@ -188,49 +191,124 @@ class _SpendHeadline extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Card(
-      margin: const EdgeInsets.only(bottom: 12),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: <Widget>[
-            Text('$period · Total spent', style: theme.textTheme.labelLarge),
-            const SizedBox(height: 4),
-            Text(
-              money.format(spent),
-              style: theme.textTheme.headlineLarge?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: theme.colorScheme.primary,
-              ),
-            ),
-            if (received > 0) ...<Widget>[
-              const SizedBox(height: 8),
-              Row(
-                children: <Widget>[
-                  Text('Received ', style: theme.textTheme.bodyMedium),
-                  Text(
-                    money.format(received),
-                    style: theme.textTheme.bodyMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
-                      color: creditColor(theme),
+    final AppColors colors = appColors(theme);
+    const Color onHero = Colors.white;
+    final TextStyle? label =
+        theme.textTheme.bodyLarge?.copyWith(color: onHero.withValues(alpha: 0.82));
+
+    // A slate card with faint rings, after the reference's net-worth card. The
+    // gradient is the only decoration on the screen, so the number leads.
+    return Container(
+      margin: const EdgeInsets.fromLTRB(4, 4, 4, 16),
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(AppRadius.card + 4),
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: <Color>[colors.heroStart, colors.heroEnd],
+        ),
+      ),
+      child: Stack(
+        children: <Widget>[
+          const Positioned(right: -70, top: -40, child: _Ring(size: 260)),
+          const Positioned(right: 20, bottom: -120, child: _Ring(size: 240)),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 24, 24, 22),
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: <Widget>[
+                Text('$period · Total spent', style: label),
+                const SizedBox(height: 4),
+                Text(
+                  money.format(spent),
+                  style: theme.textTheme.headlineLarge
+                      ?.copyWith(fontWeight: FontWeight.w700, color: onHero),
+                ),
+                Text(
+                  '$count transaction${count == 1 ? '' : 's'}',
+                  style: label?.copyWith(fontSize: 14),
+                ),
+                const SizedBox(height: 20),
+                Row(
+                  children: <Widget>[
+                    Expanded(
+                      child: _HeroStat(
+                        label: 'Received',
+                        value: money.format(received),
+                      ),
                     ),
-                  ),
-                  Text('  ·  Net ', style: theme.textTheme.bodyMedium),
-                  Text(
-                    money.format(spent - received),
-                    style: theme.textTheme.bodyMedium
-                        ?.copyWith(fontWeight: FontWeight.bold),
-                  ),
-                ],
-              ),
-            ],
-            const SizedBox(height: 4),
-            Text(
-              '$count transaction${count == 1 ? '' : 's'}',
-              style: theme.textTheme.bodySmall,
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: _HeroStat(
+                        label: 'Net',
+                        value: money.format(spent - received),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
             ),
-          ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A translucent sub-tile on the headline card.
+class _HeroStat extends StatelessWidget {
+  const _HeroStat({required this.label, required this.value});
+
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(AppRadius.field),
+      ),
+      child: Column(
+        children: <Widget>[
+          Text(
+            label,
+            style: theme.textTheme.bodyMedium
+                ?.copyWith(color: Colors.white.withValues(alpha: 0.82)),
+          ),
+          const SizedBox(height: 4),
+          FittedBox(
+            fit: BoxFit.scaleDown,
+            child: Text(
+              value,
+              maxLines: 1,
+              style: theme.textTheme.titleLarge?.copyWith(color: Colors.white),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// A faint decorative ring.
+class _Ring extends StatelessWidget {
+  const _Ring({required this.size});
+
+  final double size;
+
+  @override
+  Widget build(BuildContext context) {
+    return ExcludeSemantics(
+      child: Container(
+        width: size,
+        height: size,
+        decoration: BoxDecoration(
+          shape: BoxShape.circle,
+          color: Colors.white.withValues(alpha: 0.05),
         ),
       ),
     );
@@ -360,7 +438,7 @@ class _ViewMenuButton extends StatelessWidget {
             value: option,
             child: Row(
               children: <Widget>[
-                Icon(
+                AppIcon(
                   option.icon,
                   size: 18,
                   color: option == selected ? theme.colorScheme.primary : null,
@@ -369,7 +447,7 @@ class _ViewMenuButton extends StatelessWidget {
                 Text(option.label),
                 if (option == selected) ...<Widget>[
                   const Spacer(),
-                  Icon(Icons.check, size: 16, color: theme.colorScheme.primary),
+                  AppIcon(HugeIcons.strokeRoundedTick02, size: 16, color: theme.colorScheme.primary),
                 ],
               ],
             ),
@@ -384,7 +462,7 @@ class _ViewMenuButton extends StatelessWidget {
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            Icon(selected.icon, size: 16),
+            AppIcon(selected.icon, size: 16),
             const SizedBox(width: 6),
             Flexible(
               child: Text(
@@ -394,7 +472,7 @@ class _ViewMenuButton extends StatelessWidget {
                 style: theme.textTheme.labelLarge,
               ),
             ),
-            const Icon(Icons.arrow_drop_down, size: 18),
+            const AppIcon(HugeIcons.strokeRoundedArrowDown01, size: 18),
           ],
         ),
       ),
@@ -976,29 +1054,25 @@ class _NothingToChart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          children: <Widget>[
-            Icon(Icons.pie_chart_outline,
-                size: 56, color: theme.colorScheme.outline),
-            const SizedBox(height: 16),
-            Text(
-              'Nothing spent in $period',
-              textAlign: TextAlign.center,
-              style: theme.textTheme.titleMedium,
-            ),
-            const SizedBox(height: 8),
-            Text(
-              detail ??
-                  'Pick another month, or add a transaction from the '
-                      'Transactions tab.',
-              textAlign: TextAlign.center,
-              style: theme.textTheme.bodySmall,
-            ),
-          ],
-        ),
+    return DashedBox(
+      child: Column(
+        children: <Widget>[
+          AppIcon(HugeIcons.strokeRoundedPieChart,
+              size: 56, color: theme.colorScheme.primary),
+          const SizedBox(height: 16),
+          Text(
+            'Nothing spent in $period',
+            textAlign: TextAlign.center,
+            style: theme.textTheme.titleMedium,
+          ),
+          const SizedBox(height: 8),
+          Text(
+            detail ?? 'Pick another month, or tap + to add a transaction.',
+            textAlign: TextAlign.center,
+            style: theme.textTheme.bodyMedium
+                ?.copyWith(color: theme.colorScheme.onSurfaceVariant),
+          ),
+        ],
       ),
     );
   }
@@ -1024,8 +1098,8 @@ class _CompareShortcutCard extends StatelessWidget {
         padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
         child: Row(
           children: <Widget>[
-            Icon(
-              Icons.stacked_bar_chart_outlined,
+            AppIcon(
+              HugeIcons.strokeRoundedChartBarStacked,
               color: theme.colorScheme.primary,
               size: 28,
             ),

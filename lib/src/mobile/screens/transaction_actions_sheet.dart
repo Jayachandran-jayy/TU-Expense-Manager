@@ -6,6 +6,7 @@ import 'package:intl/intl.dart';
 import '../../core/models.dart';
 import '../../core/splits.dart';
 import '../../ui_shared/palette.dart';
+import '../../ui_shared/app_icon.dart';
 
 enum TxnAction { editTransaction, categorize, note, split, editMerchant, mergeMerchant, mergeCard, delete }
 
@@ -97,8 +98,8 @@ class TransactionActionsSheet extends StatelessWidget {
               Row(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: <Widget>[
-                  Icon(
-                    Icons.sticky_note_2_outlined,
+                  AppIcon(
+                    HugeIcons.strokeRoundedNote,
                     size: 18,
                     color: theme.colorScheme.onSurfaceVariant,
                   ),
@@ -118,34 +119,34 @@ class TransactionActionsSheet extends StatelessWidget {
             const Divider(height: 28),
             ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.edit_note_outlined),
+              leading: const AppIcon(HugeIcons.strokeRoundedNoteEdit),
               title: const Text('Edit transaction'),
               subtitle: const Text('Price, date, time, and details'),
               onTap: () => Navigator.pop(context, TxnAction.editTransaction),
             ),
             ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.label_outline),
+              leading: const AppIcon(HugeIcons.strokeRoundedTag01),
               title: const Text('Change category'),
               onTap: () => Navigator.pop(context, TxnAction.categorize),
             ),
             ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.sticky_note_2_outlined),
+              leading: const AppIcon(HugeIcons.strokeRoundedNote),
               title: Text(txn.hasNote ? 'Edit note' : 'Add note'),
               subtitle: const Text('Why this one happened'),
               onTap: () => Navigator.pop(context, TxnAction.note),
             ),
             ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.call_split),
+              leading: const AppIcon(HugeIcons.strokeRoundedSplit),
               title: Text(txn.isSplit ? 'Edit split' : 'Split'),
               subtitle: const Text('Across several categories'),
               onTap: () => Navigator.pop(context, TxnAction.split),
             ),
             ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.edit_outlined),
+              leading: const AppIcon(HugeIcons.strokeRoundedPencilEdit01),
               title: const Text('Edit merchant'),
               subtitle: Text(
                 txn.merchant,
@@ -159,7 +160,7 @@ class TransactionActionsSheet extends StatelessWidget {
             // just where a duplicate is usually noticed.
             ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.merge_type),
+              leading: const AppIcon(HugeIcons.strokeRoundedMerge),
               title: const Text('Merge merchant'),
               subtitle: Text(
                 txn.merchant,
@@ -170,7 +171,7 @@ class TransactionActionsSheet extends StatelessWidget {
             ),
             ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: const Icon(Icons.credit_card),
+              leading: const AppIcon(HugeIcons.strokeRoundedCreditCard),
               title: const Text('Merge card / account'),
               subtitle: Text(
                 txn.paymentType,
@@ -182,7 +183,7 @@ class TransactionActionsSheet extends StatelessWidget {
             const Divider(height: 28),
             ListTile(
               contentPadding: EdgeInsets.zero,
-              leading: Icon(Icons.delete_outline, color: theme.colorScheme.error),
+              leading: AppIcon(HugeIcons.strokeRoundedDelete02, color: theme.colorScheme.error),
               title: Text(
                 'Delete',
                 style: TextStyle(color: theme.colorScheme.error),

@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:tu_expense_tracker/main.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:tu_expense_tracker/src/ui_shared/app_icon.dart';
+import 'support/icon_finders.dart';
 
 /// A button that asks [confirmDeleteTransactions] about [count] rows and hands
 /// the answer to [onAnswer] — the dialog needs a route to sit in and a context to
@@ -2973,7 +2975,7 @@ void main() {
       expect(find.text('Clear all'), findsOneWidget);
 
       // Remove Grocery chip
-      final Finder closeButtons = find.byIcon(Icons.close);
+      final Finder closeButtons = findAppIcon(HugeIcons.strokeRoundedCancel01);
       expect(closeButtons, findsNWidgets(4));
 
       // Tap close on first chip (dinner)

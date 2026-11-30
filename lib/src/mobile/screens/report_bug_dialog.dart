@@ -8,6 +8,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
 import '../services/github_contribution_helper.dart';
+import '../../ui_shared/app_icon.dart';
 
 class ReportBugDialog extends StatefulWidget {
   const ReportBugDialog({
@@ -207,7 +208,7 @@ class _ReportBugDialogState extends State<ReportBugDialog> {
                     color: colorScheme.error.withAlpha(30),
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(Icons.bug_report_outlined, color: colorScheme.error, size: 24),
+                  child: AppIcon(HugeIcons.strokeRoundedBug01, color: colorScheme.error, size: 24),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
@@ -242,7 +243,7 @@ class _ReportBugDialogState extends State<ReportBugDialog> {
                 children: [
                   Row(
                     children: [
-                      Icon(Icons.info_outline, size: 16, color: colorScheme.primary),
+                      AppIcon(HugeIcons.strokeRoundedInformationCircle, size: 16, color: colorScheme.primary),
                       const SizedBox(width: 8),
                       Text(
                         'System Diagnostics',
@@ -329,7 +330,7 @@ class _ReportBugDialogState extends State<ReportBugDialog> {
 
             // Action Buttons
             FilledButton.icon(
-              icon: const Icon(Icons.open_in_browser_rounded),
+              icon: const AppIcon(HugeIcons.strokeRoundedGlobe02),
               label: const Text('Submit on GitHub'),
               style: FilledButton.styleFrom(
                 padding: const EdgeInsets.symmetric(vertical: 14),
@@ -339,7 +340,7 @@ class _ReportBugDialogState extends State<ReportBugDialog> {
             ),
             const SizedBox(height: 10),
             OutlinedButton.icon(
-              icon: const Icon(Icons.copy_rounded, size: 18),
+              icon: const AppIcon(HugeIcons.strokeRoundedCopy01, size: 18),
               label: const Text('Copy Bug Report'),
               style: OutlinedButton.styleFrom(
                 padding: const EdgeInsets.symmetric(vertical: 12),

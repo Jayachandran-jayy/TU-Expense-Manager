@@ -10,6 +10,7 @@ import '../../core/parser.dart';
 import '../database.dart';
 import '../screens/add_transaction_screen.dart';
 import '../services/local_llm_service.dart';
+import '../../ui_shared/app_icon.dart';
 
 /// Shows the unified paste dialog to parse raw SMS or email text into a transaction.
 Future<void> showPasteTransactionDialog(
@@ -164,7 +165,7 @@ class _PasteTransactionDialogState extends State<PasteTransactionDialog> {
     return AlertDialog(
       title: Row(
         children: [
-          Icon(Icons.content_paste_outlined, color: colorScheme.primary),
+          AppIcon(HugeIcons.strokeRoundedClipboardPaste, color: colorScheme.primary),
           const SizedBox(width: 8),
           const Expanded(child: Text('Paste transaction')),
         ],
@@ -190,7 +191,7 @@ class _PasteTransactionDialogState extends State<PasteTransactionDialog> {
                 hintText: 'e.g. Sent Rs.90.00 from A/c *4668 to M/S.SHOP...\nor HDFC Bank email alert...',
                 border: const OutlineInputBorder(),
                 suffixIcon: IconButton(
-                  icon: const Icon(Icons.paste),
+                  icon: const AppIcon(HugeIcons.strokeRoundedClipboardPaste),
                   tooltip: 'Paste from clipboard',
                   onPressed: _pasteFromClipboard,
                 ),
@@ -229,7 +230,7 @@ class _PasteTransactionDialogState extends State<PasteTransactionDialog> {
           child: const Text('Cancel'),
         ),
         FilledButton.icon(
-          icon: const Icon(Icons.check, size: 18),
+          icon: const AppIcon(HugeIcons.strokeRoundedTick02, size: 18),
           label: const Text('Parse'),
           onPressed: _isParsing ? null : _parseAndProceed,
         ),

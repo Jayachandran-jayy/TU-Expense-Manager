@@ -3,6 +3,7 @@ library;
 
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'app_icon.dart';
 
 /// A category grouping of emojis with a distinct navigation icon.
 class EmojiCategory {
@@ -13,7 +14,7 @@ class EmojiCategory {
   });
 
   final String name;
-  final IconData icon;
+  final HugeIconData icon;
   final List<String> emojis;
 }
 
@@ -21,7 +22,7 @@ class EmojiCategory {
 const List<EmojiCategory> kWhatsAppEmojiCategories = <EmojiCategory>[
   EmojiCategory(
     name: 'Smileys & Emotion',
-    icon: Icons.sentiment_satisfied_alt_outlined,
+    icon: HugeIcons.strokeRoundedSmile,
     emojis: <String>[
       '😀', '😃', '😄', '😁', '😆', '😅', '🤣', '😂', '🙂', '🙃',
       '😉', '😊', '😇', '🥰', '😍', '🤩', '😘', '😗', '😚', '😋',
@@ -37,7 +38,7 @@ const List<EmojiCategory> kWhatsAppEmojiCategories = <EmojiCategory>[
   ),
   EmojiCategory(
     name: 'People & Body',
-    icon: Icons.person_outline,
+    icon: HugeIcons.strokeRoundedUser,
     emojis: <String>[
       '👋', '🤚', '🖐️', '✋', '🖖', '🫱', '🫲', '🫳', '🫴', '👌',
       '🤌', '🤏', '✌️', '🤞', '🫰', '🤟', '🤘', '🤙', '👈', '👉',
@@ -57,7 +58,7 @@ const List<EmojiCategory> kWhatsAppEmojiCategories = <EmojiCategory>[
   ),
   EmojiCategory(
     name: 'Animals & Nature',
-    icon: Icons.pets_outlined,
+    icon: HugeIcons.strokeRoundedPawPrint,
     emojis: <String>[
       '🐶', '🐱', '🐭', '🐹', '🐰', '🦊', '🐻', '🐼', '🐨', '🐯',
       '🦁', '🐮', '🐷', '🐽', '🐸', '🐵', '🙈', '🙉', '🙊', '🐒',
@@ -83,7 +84,7 @@ const List<EmojiCategory> kWhatsAppEmojiCategories = <EmojiCategory>[
   ),
   EmojiCategory(
     name: 'Food & Drink',
-    icon: Icons.restaurant_outlined,
+    icon: HugeIcons.strokeRoundedRestaurant01,
     emojis: <String>[
       '🍏', '🍎', '🍐', '🍊', '🍋', '🍌', '🍉', '🍇', '🍓', '🫐',
       '🍈', '🍒', '🍑', '🥭', '🍍', '🥥', '🥝', '🍅', '🍆', '🥑',
@@ -101,7 +102,7 @@ const List<EmojiCategory> kWhatsAppEmojiCategories = <EmojiCategory>[
   ),
   EmojiCategory(
     name: 'Travel & Places',
-    icon: Icons.flight_outlined,
+    icon: HugeIcons.strokeRoundedAirplane01,
     emojis: <String>[
       '🚗', '🚕', '🚙', '🚌', '🚎', '🏎️', '🚓', '🚑', '🚒', '🚐',
       '🛻', '🚚', '🚛', '🚜', '🦯', '🦽', '🦼', '🛴', '🚲', '🛵',
@@ -120,7 +121,7 @@ const List<EmojiCategory> kWhatsAppEmojiCategories = <EmojiCategory>[
   ),
   EmojiCategory(
     name: 'Activities & Gaming',
-    icon: Icons.sports_esports_outlined,
+    icon: HugeIcons.strokeRoundedGameController01,
     emojis: <String>[
       '⚽️', '🏀', '🏈', '⚾️', '🥎', '🎾', '🏐', '🏉', '🥏', '🎱',
       '🪀', '🏓', '🏸', '🏒', '🏑', '🥍', '🏏', '🪃', '🥅', '⛳️',
@@ -135,7 +136,7 @@ const List<EmojiCategory> kWhatsAppEmojiCategories = <EmojiCategory>[
   ),
   EmojiCategory(
     name: 'Objects & Tools',
-    icon: Icons.lightbulb_outline,
+    icon: HugeIcons.strokeRoundedBulb,
     emojis: <String>[
       '📱', '📲', '☎️', '📞', '📟', '📠', '🔋', '🪫', '🔌', '💻',
       '🖥️', '🖨️', '⌨️', '🖱️', '🖲️', '💽', '💾', '💿', '📀', '📼',
@@ -162,7 +163,7 @@ const List<EmojiCategory> kWhatsAppEmojiCategories = <EmojiCategory>[
   ),
   EmojiCategory(
     name: 'Symbols & Finance',
-    icon: Icons.attach_money_outlined,
+    icon: HugeIcons.strokeRoundedDollarCircle,
     emojis: <String>[
       '💰', '💳', '🧾', '💵', '💶', '💷', '💴', '💸', '🪙', '📈',
       '📉', '📊', '🏷️', '🏧', '💲', '💹', '💱', '🏦', '💎', '⚖️',
@@ -196,7 +197,7 @@ const List<EmojiCategory> kWhatsAppEmojiCategories = <EmojiCategory>[
   ),
   EmojiCategory(
     name: 'Flags',
-    icon: Icons.flag_outlined,
+    icon: HugeIcons.strokeRoundedFlag02,
     emojis: <String>[
       '🏁', '🚩', '🎌', '🏴', '🏳️', '🏳️‍🌈', '🏳️‍⚧️', '🏴‍☠️', '🇮🇳', '🇺🇸',
       '🇬🇧', '🇨🇦', '🇦🇺', '🇩🇪', '🇫🇷', '🇯🇵', '🇨🇳', '🇧🇷', '🇷🇺', '🇮🇹',
@@ -403,7 +404,7 @@ class _EmojiPickerSheetBodyState extends State<_EmojiPickerSheetBody>
                 ),
                 const Spacer(),
                 IconButton(
-                  icon: const Icon(Icons.close, size: 20),
+                  icon: const AppIcon(HugeIcons.strokeRoundedCancel01, size: 20),
                   onPressed: () => Navigator.of(context).pop(),
                 ),
               ],
@@ -420,10 +421,10 @@ class _EmojiPickerSheetBodyState extends State<_EmojiPickerSheetBody>
                 hintStyle: theme.textTheme.bodyMedium?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
                 ),
-                prefixIcon: const Icon(Icons.search, size: 20),
+                prefixIcon: const AppIcon(HugeIcons.strokeRoundedSearch01, size: 20),
                 suffixIcon: _searchQuery.isNotEmpty
                     ? IconButton(
-                        icon: const Icon(Icons.clear, size: 18),
+                        icon: const AppIcon(HugeIcons.strokeRoundedCancel01, size: 18),
                         onPressed: () {
                           _searchCtrl.clear();
                           setState(() => _searchQuery = '');
@@ -462,7 +463,7 @@ class _EmojiPickerSheetBodyState extends State<_EmojiPickerSheetBody>
                 children: <Widget>[
                   // Recents tab
                   _CategoryTab(
-                    icon: Icons.history,
+                    icon: HugeIcons.strokeRoundedClock04,
                     label: 'Recent',
                     isSelected: _selectedCategoryIndex == 0,
                     onTap: () {
@@ -513,8 +514,8 @@ class _EmojiPickerSheetBodyState extends State<_EmojiPickerSheetBody>
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: <Widget>[
-            Icon(
-              Icons.search_off,
+            AppIcon(
+              HugeIcons.strokeRoundedSearchRemove,
               size: 48,
               color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.5),
             ),
@@ -576,7 +577,7 @@ class _CategoryTab extends StatelessWidget {
     required this.onTap,
   });
 
-  final IconData icon;
+  final HugeIconData icon;
   final String label;
   final bool isSelected;
   final VoidCallback onTap;
@@ -599,7 +600,7 @@ class _CategoryTab extends StatelessWidget {
               ),
             ),
           ),
-          child: Icon(
+          child: AppIcon(
             icon,
             size: 22,
             color: isSelected

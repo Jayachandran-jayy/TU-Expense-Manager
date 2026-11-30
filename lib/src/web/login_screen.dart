@@ -7,6 +7,7 @@ import 'package:flutter/material.dart';
 
 import 'api_client.dart';
 import 'session.dart';
+import '../ui_shared/app_icon.dart';
 
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key, required this.api, required this.session});
@@ -96,8 +97,8 @@ class _LoginScreenState extends State<LoginScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: <Widget>[
-                    Icon(
-                      Icons.account_balance_wallet_outlined,
+                    AppIcon(
+                      HugeIcons.strokeRoundedWallet01,
                       size: 44,
                       color: theme.colorScheme.primary,
                     ),
@@ -146,10 +147,10 @@ class _LoginScreenState extends State<LoginScreen> {
                         labelText: 'Password',
                         border: const OutlineInputBorder(),
                         suffixIcon: IconButton(
-                          icon: Icon(
+                          icon: AppIcon(
                             _obscurePassword
-                                ? Icons.visibility_outlined
-                                : Icons.visibility_off_outlined,
+                                ? HugeIcons.strokeRoundedView
+                                : HugeIcons.strokeRoundedViewOff,
                           ),
                           tooltip: _obscurePassword
                               ? 'Show password'

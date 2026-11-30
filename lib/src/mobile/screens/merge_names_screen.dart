@@ -12,6 +12,7 @@ import '../../ui_shared/loading_dialog.dart';
 import '../../ui_shared/shared_controls.dart';
 import '../database.dart';
 import '../widgets/undo_toast.dart';
+import '../../ui_shared/app_icon.dart';
 
 /// Folds several labels for one real card, account or merchant into one name.
 ///
@@ -253,7 +254,7 @@ class _MergeNamesScreenState extends State<MergeNamesScreen> {
       leading: IconButton(
         tooltip: 'Cancel',
         onPressed: _clearSelection,
-        icon: const Icon(Icons.close),
+        icon: const AppIcon(HugeIcons.strokeRoundedCancel01),
       ),
       title: Text('${_selected.length} selected'),
       actions: <Widget>[
@@ -262,7 +263,7 @@ class _MergeNamesScreenState extends State<MergeNamesScreen> {
           // One name is not a merge. Left visible but dead so the bar does not
           // reshuffle as the second one is ticked.
           onPressed: _selected.length < 2 ? null : _mergeSelected,
-          icon: const Icon(Icons.merge_type),
+          icon: const AppIcon(HugeIcons.strokeRoundedMerge),
         ),
       ],
     );
@@ -295,7 +296,7 @@ class _MergeNamesScreenState extends State<MergeNamesScreen> {
           floatingActionButton: widget.kind == NameKind.card
               ? FloatingActionButton(
                   onPressed: _addPaymentMethod,
-                  child: const Icon(Icons.add),
+                  child: const AppIcon(HugeIcons.strokeRoundedAdd01),
                 )
               : null,
           body: _loading
@@ -370,7 +371,7 @@ class _MergedTile extends StatelessWidget {
     final List<String> sorted = labels.toList()..sort();
 
     return ListTile(
-      leading: const Icon(Icons.merge_type),
+      leading: const AppIcon(HugeIcons.strokeRoundedMerge),
       title: Text(canonical),
       subtitle: Text(
         sorted.isEmpty
@@ -420,7 +421,7 @@ class _SuggestionCard extends StatelessWidget {
                   padding: const EdgeInsets.only(bottom: 6),
                   child: Row(
                     children: <Widget>[
-                      Icon(Icons.check_circle,
+                      AppIcon(HugeIcons.strokeRoundedCheckmarkCircle02,
                           size: 18, color: theme.colorScheme.primary),
                       const SizedBox(width: 10),
                       Expanded(
@@ -469,8 +470,8 @@ class _NameTile extends StatelessWidget {
     return ListTile(
       selected: selected,
       selectedTileColor: theme.colorScheme.primaryContainer,
-      leading: Icon(
-        selected ? Icons.check_circle : Icons.circle_outlined,
+      leading: AppIcon(
+        selected ? HugeIcons.strokeRoundedCheckmarkCircle02 : HugeIcons.strokeRoundedCircle,
         color: selected ? theme.colorScheme.primary : theme.colorScheme.outline,
       ),
       title: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis),

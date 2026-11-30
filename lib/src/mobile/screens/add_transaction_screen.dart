@@ -12,6 +12,7 @@ import '../../core/splits.dart';
 import '../../ui_shared/formats.dart';
 import '../../ui_shared/palette.dart';
 import '../database.dart';
+import '../../ui_shared/app_icon.dart';
 
 /// An editable line in the split builder of [AddTransactionScreen].
 class _ManualSplitLine {
@@ -591,7 +592,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                       height: 16,
                       child: CircularProgressIndicator(strokeWidth: 2),
                     )
-                  : const Icon(Icons.check, size: 18),
+                  : const AppIcon(HugeIcons.strokeRoundedTick02, size: 18),
               label: const Text('Save'),
             ),
           ),
@@ -610,12 +611,12 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                   ButtonSegment<TxnDirection>(
                     value: TxnDirection.debit,
                     label: Text('Expense'),
-                    icon: Icon(Icons.arrow_upward, size: 16),
+                    icon: AppIcon(HugeIcons.strokeRoundedArrowUp02, size: 16),
                   ),
                   ButtonSegment<TxnDirection>(
                     value: TxnDirection.credit,
                     label: Text('Income / Refund'),
-                    icon: Icon(Icons.arrow_downward, size: 16),
+                    icon: AppIcon(HugeIcons.strokeRoundedArrowDown02, size: 16),
                   ),
                 ],
                 selected: <TxnDirection>{_direction},
@@ -662,8 +663,10 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                         color: colorScheme.primary,
                       ),
                       decoration: InputDecoration(
+                        // Clear of the field's rounded edge, and a gap before
+                        // the digits.
                         prefixIcon: Padding(
-                          padding: const EdgeInsets.only(right: 8),
+                          padding: const EdgeInsets.only(left: 20, right: 12),
                           child: Text(
                             '₹',
                             style: theme.textTheme.headlineMedium?.copyWith(
@@ -711,7 +714,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                 borderRadius: BorderRadius.circular(12),
                 side: BorderSide(color: colorScheme.outlineVariant),
               ),
-              leading: Icon(Icons.storefront_outlined, color: colorScheme.primary),
+              leading: AppIcon(HugeIcons.strokeRoundedStore01, color: colorScheme.primary),
               title: Text(
                 _selectedMerchant != null && _selectedMerchant!.isNotEmpty
                     ? _selectedMerchant!
@@ -728,7 +731,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                   color: colorScheme.onSurfaceVariant,
                 ),
               ),
-              trailing: const Icon(Icons.arrow_drop_down),
+              trailing: const AppIcon(HugeIcons.strokeRoundedArrowDown01),
               onTap: _pickMerchant,
             ),
             const SizedBox(height: 16),
@@ -747,8 +750,8 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                       borderRadius: BorderRadius.circular(12),
                       side: BorderSide(color: colorScheme.outlineVariant),
                     ),
-                    leading: Icon(
-                      Icons.calendar_today_outlined,
+                    leading: AppIcon(
+                      HugeIcons.strokeRoundedCalendar01,
                       size: 20,
                       color: colorScheme.primary,
                     ),
@@ -775,8 +778,8 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                       borderRadius: BorderRadius.circular(12),
                       side: BorderSide(color: colorScheme.outlineVariant),
                     ),
-                    leading: Icon(
-                      Icons.access_time,
+                    leading: AppIcon(
+                      HugeIcons.strokeRoundedClock01,
                       size: 20,
                       color: colorScheme.primary,
                     ),
@@ -816,13 +819,13 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                         label: Text(type),
                         selected: isSelected,
                         avatar: isSelected
-                            ? const Icon(Icons.check, size: 16)
-                            : Icon(
+                            ? const AppIcon(HugeIcons.strokeRoundedTick02, size: 16)
+                            : AppIcon(
                                 type == 'Cash'
-                                    ? Icons.payments_outlined
+                                    ? HugeIcons.strokeRoundedMoney03
                                     : type == 'UPI'
-                                        ? Icons.qr_code
-                                        : Icons.credit_card,
+                                        ? HugeIcons.strokeRoundedQrCode
+                                        : HugeIcons.strokeRoundedCreditCard,
                                 size: 16,
                               ),
                         onSelected: (bool selected) {
@@ -857,8 +860,8 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                       children: <Widget>[
                         Row(
                           children: <Widget>[
-                            Icon(
-                              Icons.call_split_outlined,
+                            AppIcon(
+                              HugeIcons.strokeRoundedSplit,
                               size: 20,
                               color: colorScheme.primary,
                             ),
@@ -901,7 +904,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                                 iconSize: 18,
                                 borderRadius: 10,
                               )
-                            : Icon(Icons.category_outlined, color: colorScheme.primary),
+                            : AppIcon(HugeIcons.strokeRoundedDashboardSquare01, color: colorScheme.primary),
                         title: Text(
                           _selectedCategory?.name ?? 'Select category',
                           style: theme.textTheme.titleMedium?.copyWith(
@@ -909,7 +912,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                           ),
                         ),
                         subtitle: const Text('Category'),
-                        trailing: const Icon(Icons.arrow_drop_down),
+                        trailing: const AppIcon(HugeIcons.strokeRoundedArrowDown01),
                         onTap: _pickCategory,
                       ),
                     ] else ...<Widget>[
@@ -930,13 +933,13 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                         children: <Widget>[
                           OutlinedButton.icon(
                             onPressed: _addSplitLine,
-                            icon: const Icon(Icons.add, size: 18),
+                            icon: const AppIcon(HugeIcons.strokeRoundedAdd01, size: 18),
                             label: const Text('Add split line'),
                           ),
                           const Spacer(),
                           TextButton.icon(
                             onPressed: _autoBalanceSplits,
-                            icon: const Icon(Icons.balance_outlined, size: 18),
+                            icon: const AppIcon(HugeIcons.strokeRoundedBalanceScale, size: 18),
                             label: const Text('Auto-balance'),
                           ),
                         ],
@@ -952,10 +955,10 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                         ),
                         child: Row(
                           children: <Widget>[
-                            Icon(
+                            AppIcon(
                               _isSplitValid
-                                  ? Icons.check_circle_outline
-                                  : Icons.info_outline,
+                                  ? HugeIcons.strokeRoundedCheckmarkCircle02
+                                  : HugeIcons.strokeRoundedInformationCircle,
                               size: 18,
                               color: _isSplitValid
                                   ? colorScheme.primary
@@ -992,7 +995,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
               maxLength: kNoteMaxLength,
               textCapitalization: TextCapitalization.sentences,
               decoration: InputDecoration(
-                prefixIcon: const Icon(Icons.sticky_note_2_outlined),
+                prefixIcon: const AppIcon(HugeIcons.strokeRoundedNote),
                 labelText: 'Notes (optional)',
                 hintText: 'What was this expense for?',
                 border: OutlineInputBorder(
@@ -1020,7 +1023,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                         color: Colors.white,
                       ),
                     )
-                  : const Icon(Icons.check),
+                  : const AppIcon(HugeIcons.strokeRoundedTick02),
               label: Text(
                 _saving
                     ? 'Saving...'
@@ -1067,8 +1070,8 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                         borderRadius: 6,
                       )
                     else
-                      Icon(
-                        Icons.category_outlined,
+                      AppIcon(
+                        HugeIcons.strokeRoundedDashboardSquare01,
                         size: 18,
                         color: colorScheme.primary,
                       ),
@@ -1087,7 +1090,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
-                    const Icon(Icons.arrow_drop_down, size: 18),
+                    const AppIcon(HugeIcons.strokeRoundedArrowDown01, size: 18),
                   ],
                 ),
               ),
@@ -1114,7 +1117,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
           if (_splitLines.length > 2) ...<Widget>[
             const SizedBox(width: 4),
             IconButton(
-              icon: const Icon(Icons.delete_outline, size: 20),
+              icon: const AppIcon(HugeIcons.strokeRoundedDelete02, size: 20),
               color: colorScheme.error,
               tooltip: 'Remove split line',
               onPressed: () => _removeSplitLine(index),
@@ -1188,7 +1191,7 @@ class _MerchantSearchSheetState extends State<_MerchantSearchSheet> {
                 controller: _searchController,
                 autofocus: true,
                 decoration: InputDecoration(
-                  prefixIcon: const Icon(Icons.search),
+                  prefixIcon: const AppIcon(HugeIcons.strokeRoundedSearch01),
                   hintText: 'Search or add merchant...',
                   isDense: true,
                   border: OutlineInputBorder(
@@ -1196,7 +1199,7 @@ class _MerchantSearchSheetState extends State<_MerchantSearchSheet> {
                   ),
                   suffixIcon: _query.isNotEmpty
                       ? IconButton(
-                          icon: const Icon(Icons.clear),
+                          icon: const AppIcon(HugeIcons.strokeRoundedCancel01),
                           onPressed: () {
                             _searchController.clear();
                             setState(() => _query = '');
@@ -1214,7 +1217,7 @@ class _MerchantSearchSheetState extends State<_MerchantSearchSheet> {
                     side: BorderSide(color: colorScheme.primary),
                   ),
                   tileColor: colorScheme.primaryContainer.withValues(alpha: 0.3),
-                  leading: Icon(Icons.add_circle, color: colorScheme.primary),
+                  leading: AppIcon(HugeIcons.strokeRoundedAddCircle, color: colorScheme.primary),
                   title: Text(
                     'Add "$cleanQuery"',
                     style: TextStyle(
@@ -1235,8 +1238,8 @@ class _MerchantSearchSheetState extends State<_MerchantSearchSheet> {
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: <Widget>[
-                              Icon(
-                                Icons.storefront_outlined,
+                              AppIcon(
+                                HugeIcons.strokeRoundedStore01,
                                 size: 48,
                                 color: colorScheme.outline,
                               ),
@@ -1255,7 +1258,7 @@ class _MerchantSearchSheetState extends State<_MerchantSearchSheet> {
                                 FilledButton.icon(
                                   onPressed: () =>
                                       Navigator.pop(sheetContext, cleanQuery),
-                                  icon: const Icon(Icons.add),
+                                  icon: const AppIcon(HugeIcons.strokeRoundedAdd01),
                                   label: Text('Use "$cleanQuery"'),
                                 ),
                               ],
@@ -1270,10 +1273,10 @@ class _MerchantSearchSheetState extends State<_MerchantSearchSheet> {
                           final merchant = filtered[index];
                           final isSelected = merchant == widget.selected;
                           return ListTile(
-                            leading: const Icon(Icons.storefront_outlined),
+                            leading: const AppIcon(HugeIcons.strokeRoundedStore01),
                             title: Text(merchant),
                             trailing: isSelected
-                                ? Icon(Icons.check, color: colorScheme.primary)
+                                ? AppIcon(HugeIcons.strokeRoundedTick02, color: colorScheme.primary)
                                 : null,
                             selected: isSelected,
                             onTap: () => Navigator.pop(sheetContext, merchant),
@@ -1370,7 +1373,7 @@ class _CategorySearchSheetState extends State<_CategorySearchSheet> {
                 controller: _searchController,
                 autofocus: true,
                 decoration: InputDecoration(
-                  prefixIcon: const Icon(Icons.search),
+                  prefixIcon: const AppIcon(HugeIcons.strokeRoundedSearch01),
                   hintText: 'Search or add category...',
                   isDense: true,
                   border: OutlineInputBorder(
@@ -1378,7 +1381,7 @@ class _CategorySearchSheetState extends State<_CategorySearchSheet> {
                   ),
                   suffixIcon: _query.isNotEmpty
                       ? IconButton(
-                          icon: const Icon(Icons.clear),
+                          icon: const AppIcon(HugeIcons.strokeRoundedCancel01),
                           onPressed: () {
                             _searchController.clear();
                             setState(() => _query = '');
@@ -1402,7 +1405,7 @@ class _CategorySearchSheetState extends State<_CategorySearchSheet> {
                           height: 20,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : Icon(Icons.add_circle, color: colorScheme.primary),
+                      : AppIcon(HugeIcons.strokeRoundedAddCircle, color: colorScheme.primary),
                   title: Text(
                     'Add "$cleanQuery"',
                     style: TextStyle(
@@ -1423,8 +1426,8 @@ class _CategorySearchSheetState extends State<_CategorySearchSheet> {
                           child: Column(
                             mainAxisSize: MainAxisSize.min,
                             children: <Widget>[
-                              Icon(
-                                Icons.category_outlined,
+                              AppIcon(
+                                HugeIcons.strokeRoundedDashboardSquare01,
                                 size: 48,
                                 color: colorScheme.outline,
                               ),
@@ -1444,7 +1447,7 @@ class _CategorySearchSheetState extends State<_CategorySearchSheet> {
                                   onPressed: _creating
                                       ? null
                                       : () => _createAndSelect(cleanQuery),
-                                  icon: const Icon(Icons.add),
+                                  icon: const AppIcon(HugeIcons.strokeRoundedAdd01),
                                   label: Text('Add "$cleanQuery"'),
                                 ),
                               ],
@@ -1472,7 +1475,7 @@ class _CategorySearchSheetState extends State<_CategorySearchSheet> {
                               style: const TextStyle(fontWeight: FontWeight.w500),
                             ),
                             trailing: isSelected
-                                ? Icon(Icons.check, color: colorScheme.primary)
+                                ? AppIcon(HugeIcons.strokeRoundedTick02, color: colorScheme.primary)
                                 : null,
                             selected: isSelected,
                             onTap: () => Navigator.pop(sheetContext, category),

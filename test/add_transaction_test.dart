@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tu_expense_tracker/src/core/models.dart';
 import 'package:tu_expense_tracker/src/mobile/screens/add_transaction_screen.dart';
+import 'package:tu_expense_tracker/src/ui_shared/app_icon.dart';
+import 'support/icon_finders.dart';
 
 void main() {
   const categories = <ExpenseCategory>[
@@ -456,7 +458,7 @@ void main() {
       expect(find.text('Swiggy'), findsNothing);
 
       // Tap clear button
-      await tester.tap(find.byIcon(Icons.clear));
+      await tester.tap(findAppIcon(HugeIcons.strokeRoundedCancel01));
       await tester.pumpAndSettle();
 
       // All merchants visible again
@@ -813,13 +815,13 @@ void main() {
       await tester.pumpAndSettle();
 
       // Two lines: no delete icons
-      expect(find.byIcon(Icons.delete_outline), findsNothing);
+      expect(findAppIcon(HugeIcons.strokeRoundedDelete02), findsNothing);
 
       // Add a third line
       await tester.tap(find.text('Add split line'));
       await tester.pumpAndSettle();
 
-      expect(find.byIcon(Icons.delete_outline), findsWidgets);
+      expect(findAppIcon(HugeIcons.strokeRoundedDelete02), findsWidgets);
     });
 
     testWidgets('removing a line back to two hides delete icons',
@@ -836,10 +838,10 @@ void main() {
       await tester.tap(find.text('Add split line'));
       await tester.pumpAndSettle();
 
-      await tester.tap(find.byIcon(Icons.delete_outline).last);
+      await tester.tap(findAppIcon(HugeIcons.strokeRoundedDelete02).last);
       await tester.pumpAndSettle();
 
-      expect(find.byIcon(Icons.delete_outline), findsNothing);
+      expect(findAppIcon(HugeIcons.strokeRoundedDelete02), findsNothing);
     });
 
     testWidgets('auto-balances split amounts automatically when editing first line', (tester) async {

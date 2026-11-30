@@ -10,6 +10,7 @@ import '../../core/models.dart';
 import '../../ui_shared/loading_dialog.dart';
 import '../../ui_shared/palette.dart';
 import '../database.dart';
+import '../../ui_shared/app_icon.dart';
 
 class DeletedScreen extends StatefulWidget {
   const DeletedScreen({
@@ -96,7 +97,7 @@ class _DeletedScreenState extends State<DeletedScreen> {
       leading: IconButton(
         tooltip: 'Cancel',
         onPressed: _clearSelection,
-        icon: const Icon(Icons.close),
+        icon: const AppIcon(HugeIcons.strokeRoundedCancel01),
       ),
       title: Text('${_selected.length} selected'),
       actions: <Widget>[
@@ -105,14 +106,14 @@ class _DeletedScreenState extends State<DeletedScreen> {
           onPressed: () => setState(() => _selected
             ..clear()
             ..addAll(_deleted.map((DeletedTxn d) => d.key))),
-          icon: const Icon(Icons.select_all),
+          icon: const AppIcon(HugeIcons.strokeRoundedCheckList),
         ),
         IconButton(
           tooltip: 'Restore',
           onPressed: () => _restore(_deleted
               .where((DeletedTxn d) => _selected.contains(d.key))
               .toList()),
-          icon: const Icon(Icons.restore),
+          icon: const AppIcon(HugeIcons.strokeRoundedUndo),
         ),
       ],
     );
@@ -164,10 +165,10 @@ class _DeletedScreenState extends State<DeletedScreen> {
                                 if (selecting) ...<Widget>[
                                   Padding(
                                     padding: const EdgeInsets.only(top: 2),
-                                    child: Icon(
+                                    child: AppIcon(
                                       selected
-                                          ? Icons.check_circle
-                                          : Icons.circle_outlined,
+                                          ? HugeIcons.strokeRoundedCheckmarkCircle02
+                                          : HugeIcons.strokeRoundedCircle,
                                       color: selected
                                           ? theme.colorScheme.primary
                                           : theme.colorScheme.outline,
@@ -252,7 +253,7 @@ class _DeletedScreenState extends State<DeletedScreen> {
                                         onPressed: () =>
                                             _restore(<DeletedTxn>[row]),
                                         icon:
-                                            const Icon(Icons.restore, size: 18),
+                                            const AppIcon(HugeIcons.strokeRoundedUndo, size: 18),
                                         label: const Text('Restore'),
                                       ),
                                   ],
@@ -277,7 +278,7 @@ class _DeletedEmptyState extends StatelessWidget {
       padding: const EdgeInsets.all(32),
       children: <Widget>[
         const SizedBox(height: 100),
-        Icon(Icons.delete_outline, size: 64, color: theme.colorScheme.outline),
+        AppIcon(HugeIcons.strokeRoundedDelete02, size: 64, color: theme.colorScheme.outline),
         const SizedBox(height: 16),
         Text(
           'Nothing deleted',

@@ -6,6 +6,7 @@ import '../core/models.dart';
 import '../core/parser.dart';
 import 'palette.dart';
 import 'shared_controls.dart';
+import 'app_icon.dart';
 
 class CompareMonthsScreen extends StatefulWidget {
   const CompareMonthsScreen({
@@ -194,7 +195,7 @@ class _CompareMonthsPicker extends StatelessWidget {
                 selected: selectedMonths.contains(m),
                 onSelected: (val) => onToggle(m, val),
                 showCheckmark: false,
-                deleteIcon: const Icon(Icons.close, size: 16),
+                deleteIcon: const AppIcon(HugeIcons.strokeRoundedCancel01, size: 16),
                 onDeleted: () => onToggle(m, false),
               ),
             ),

@@ -14,6 +14,7 @@ import '../database.dart';
 import '../services/local_llm_service.dart';
 import 'add_transaction_screen.dart';
 import 'contribute_sample_dialog.dart';
+import '../../ui_shared/app_icon.dart';
 
 class UnaddedSmsScreen extends StatefulWidget {
   const UnaddedSmsScreen({
@@ -171,7 +172,7 @@ class _UnaddedSmsScreenState extends State<UnaddedSmsScreen> {
         actions: <Widget>[
           IconButton(
             tooltip: 'Mark all as read',
-            icon: const Icon(Icons.done_all),
+            icon: const AppIcon(HugeIcons.strokeRoundedCheckmarkCircle02),
             onPressed: hasUnread ? _markAllRead : null,
           ),
         ],
@@ -207,7 +208,7 @@ class _UnaddedSmsScreenState extends State<UnaddedSmsScreen> {
                         children: [
                           IconButton(
                             tooltip: 'Contribute format to improve AI',
-                            icon: const Icon(Icons.volunteer_activism_outlined),
+                            icon: const AppIcon(HugeIcons.strokeRoundedHandHeart),
                             onPressed: () => ContributeSampleDialog.show(
                               context,
                               rawSms: msg.body,
@@ -216,12 +217,12 @@ class _UnaddedSmsScreenState extends State<UnaddedSmsScreen> {
                           ),
                           IconButton(
                             tooltip: 'Parse with on-device AI',
-                            icon: const Icon(Icons.auto_awesome_outlined),
+                            icon: const AppIcon(HugeIcons.strokeRoundedSparkles),
                             onPressed: () => _parseWithAi(msg),
                           ),
                           IconButton(
                             tooltip: 'Dismiss',
-                            icon: const Icon(Icons.close),
+                            icon: const AppIcon(HugeIcons.strokeRoundedCancel01),
                             onPressed: () => _dismiss(msg),
                           ),
                         ],

@@ -32,6 +32,8 @@ import 'package:tu_expense_tracker/src/web/login_screen.dart';
 import 'package:tu_expense_tracker/src/web/session.dart';
 import 'package:tu_expense_tracker/src/web/transactions_table.dart';
 import 'package:tu_expense_tracker/src/web/web_shell.dart';
+import 'package:tu_expense_tracker/src/ui_shared/app_icon.dart';
+import 'support/icon_finders.dart';
 
 /// A server that answers from a script rather than a socket.
 class StubServer {
@@ -864,7 +866,7 @@ void main() {
       expect(find.text('Grocery'), findsWidgets);
       final Finder closeIcon = find.descendant(
         of: find.byType(ActiveFilterChipToken),
-        matching: find.byIcon(Icons.close),
+        matching: findAppIcon(HugeIcons.strokeRoundedCancel01),
       );
       expect(closeIcon, findsOneWidget);
 
@@ -897,7 +899,7 @@ void main() {
 
       final Finder closeIcon = find.descendant(
         of: find.byType(ActiveFilterChipToken),
-        matching: find.byIcon(Icons.close),
+        matching: findAppIcon(HugeIcons.strokeRoundedCancel01),
       );
       expect(closeIcon, findsOneWidget);
 
@@ -953,7 +955,7 @@ void main() {
       await tester.pumpAndSettle();
 
       // Checkbox is active
-      expect(find.byIcon(Icons.check_box), findsOneWidget);
+      expect(findAppIcon(HugeIcons.strokeRoundedCheckmarkSquare02), findsOneWidget);
 
       // Both SWIGGY and Card token chips should be visible
       expect(find.text('SWIGGY'), findsWidgets);
@@ -1022,7 +1024,7 @@ void main() {
     await pumpShell(tester, server);
 
     expect(tester.takeException(), isNull);
-    expect(find.byIcon(Icons.cloud_off_outlined), findsOneWidget);
+    expect(findAppIcon(HugeIcons.strokeRoundedCloudSlowWind), findsOneWidget);
   });
 
   testWidgets('somebody else\'s JSON is refused with a sentence',
@@ -1050,8 +1052,8 @@ void main() {
 
     await pumpShell(tester, server);
 
-    expect(find.byIcon(Icons.cloud_done_outlined), findsOneWidget);
-    expect(find.byIcon(Icons.warning_amber_outlined), findsNothing);
+    expect(findAppIcon(HugeIcons.strokeRoundedCloudSavingDone01), findsOneWidget);
+    expect(findAppIcon(HugeIcons.strokeRoundedAlert02), findsNothing);
   });
 
   testWidgets('a stale ledger is flagged, so it cannot be read as current',
@@ -1067,7 +1069,7 @@ void main() {
 
     await pumpShell(tester, server);
 
-    expect(find.byIcon(Icons.warning_amber_outlined), findsOneWidget);
+    expect(findAppIcon(HugeIcons.strokeRoundedAlert02), findsOneWidget);
     expect(find.text('7 d ago'), findsOneWidget);
   });
 
@@ -1080,7 +1082,7 @@ void main() {
       ..devices['phone'] = "Jay's Pixel"
       ..snapshots['phone'] = snapshotFor(merchant: 'SWIGGY');
     await pumpShell(tester, server);
-    expect(find.byIcon(Icons.devices_outlined), findsNothing);
+    expect(findAppIcon(HugeIcons.strokeRoundedComputerPhoneSync), findsNothing);
   });
 
   testWidgets('a device picker appears once there is a choice',
@@ -1091,7 +1093,7 @@ void main() {
       ..snapshots['phone'] = snapshotFor(merchant: 'PHONE')
       ..snapshots['emulator'] = snapshotFor(merchant: 'EMU');
     await pumpShell(tester, server);
-    expect(find.byIcon(Icons.devices_outlined), findsOneWidget);
+    expect(findAppIcon(HugeIcons.strokeRoundedComputerPhoneSync), findsOneWidget);
   });
 
   testWidgets('switching device shows that device ledger, not the other one',
@@ -1108,7 +1110,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('PHONELEDGER'), findsWidgets);
 
-    await tester.tap(find.byIcon(Icons.devices_outlined));
+    await tester.tap(findAppIcon(HugeIcons.strokeRoundedComputerPhoneSync));
     await tester.pumpAndSettle();
     await tester.tap(find.text('Emulator').last);
     await tester.pumpAndSettle();
@@ -1126,7 +1128,7 @@ void main() {
     await pumpShell(tester, server);
     final int before = server.calls.length;
 
-    await tester.tap(find.byIcon(Icons.refresh));
+    await tester.tap(findAppIcon(HugeIcons.strokeRoundedRefresh));
     await tester.pumpAndSettle();
 
     expect(server.calls.length, greaterThan(before));
@@ -1152,7 +1154,7 @@ void main() {
     ));
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byIcon(Icons.logout));
+    await tester.tap(findAppIcon(HugeIcons.strokeRoundedLogout01));
     await tester.pumpAndSettle();
 
     expect(session.signedIn, isFalse);
@@ -1238,10 +1240,10 @@ void main() {
         (Widget w) => w is TextField && w.obscureText == true,
       );
       expect(passwordField, findsOneWidget);
-      expect(find.byIcon(Icons.visibility_outlined), findsOneWidget);
+      expect(findAppIcon(HugeIcons.strokeRoundedView), findsOneWidget);
 
       // Tap the eye toggle button
-      await tester.tap(find.byIcon(Icons.visibility_outlined));
+      await tester.tap(findAppIcon(HugeIcons.strokeRoundedView));
       await tester.pumpAndSettle();
 
       // Now password text is visible
@@ -1252,11 +1254,17 @@ void main() {
             w.obscureText == false,
       );
       expect(visibleField, findsOneWidget);
-      expect(find.byIcon(Icons.visibility_off_outlined), findsOneWidget);
+      expect(findAppIcon(HugeIcons.strokeRoundedViewOff), findsOneWidget);
     });
   });
 
   group('Category icons and Icon Pack in WebShell', () {
+    // Line icons are the default pack now; these tests are about emoji badges.
+    setUp(() async {
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+      await ThemeController.instance.setIconPack(AppIconPack.emojis);
+    });
+
     testWidgets('reflects custom category icon in web table pill and facet dropdown',
         (WidgetTester tester) async {
       final DateTime now = DateTime.now();
@@ -1329,14 +1337,14 @@ void main() {
       await pumpShell(tester, server, surface: const Size(1600, 1000));
 
       // Open theme menu
-      await tester.tap(find.byIcon(Icons.palette_outlined));
+      await tester.tap(findAppIcon(HugeIcons.strokeRoundedPaintBoard));
       await tester.pumpAndSettle();
 
       // ICON PACK header and options should be present
       expect(find.text('ICON PACK'), findsOneWidget);
       expect(find.text('Vibrant Emojis'), findsOneWidget);
       expect(find.text('Minimalist Outlined'), findsOneWidget);
-      expect(find.text('Modern Filled'), findsOneWidget);
+      expect(find.text('Modern Filled'), findsNothing);
 
       // Tap Minimalist Outlined
       await tester.tap(find.text('Minimalist Outlined'));

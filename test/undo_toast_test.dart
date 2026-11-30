@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:tu_expense_tracker/src/mobile/widgets/undo_toast.dart';
+import 'package:tu_expense_tracker/src/ui_shared/app_icon.dart';
+import 'support/icon_finders.dart';
 
 void main() {
   // ---------------------------------------------------------------------------
@@ -99,7 +101,7 @@ void main() {
 
       expect(find.text('Deleted Zomato'), findsOneWidget);
       expect(find.text('Undo'), findsOneWidget);
-      expect(find.byIcon(Icons.close), findsOneWidget);
+      expect(findAppIcon(HugeIcons.strokeRoundedCancel01), findsOneWidget);
     });
 
     testWidgets('X button starts dismiss (controller cleared after animation)',
@@ -115,13 +117,13 @@ void main() {
       expect(find.text('Deleted Blinkit'), findsOneWidget);
 
       // The close button starts the dismiss animation.
-      await tester.tap(find.byIcon(Icons.close));
+      await tester.tap(findAppIcon(HugeIcons.strokeRoundedCancel01));
       await tester.pump(); // Start of reverse animation.
 
       // The card is still visible during the animation.
       // We verify the X was tappable and dismiss is in progress (scale ≤ 1).
       // (Full removal requires the real animation to complete in integration.)
-      expect(find.byIcon(Icons.close), findsOneWidget); // still mid-animation
+      expect(findAppIcon(HugeIcons.strokeRoundedCancel01), findsOneWidget); // still mid-animation
     });
 
     testWidgets('Undo button is visible and tappable', (WidgetTester tester) async {
@@ -206,8 +208,8 @@ void main() {
                   selectedIndex: selectedIndex,
                   onDestinationSelected: (i) => setState(() => selectedIndex = i),
                   destinations: const [
-                    NavigationDestination(icon: Icon(Icons.home), label: 'Dashboard'),
-                    NavigationDestination(icon: Icon(Icons.receipt), label: 'Transactions'),
+                    NavigationDestination(icon: AppIcon(HugeIcons.strokeRoundedHome01), label: 'Dashboard'),
+                    NavigationDestination(icon: AppIcon(HugeIcons.strokeRoundedInvoice01), label: 'Transactions'),
                   ],
                 ),
               );

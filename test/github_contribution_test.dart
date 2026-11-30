@@ -35,7 +35,7 @@ void main() {
 
       expect(uri.scheme, 'https');
       expect(uri.host, 'github.com');
-      expect(uri.path, '/Jayachandran-jayy/TU-Expense-Manager/issues/new');
+      expect(uri.path, '/joshwambere/Expense-Manager/issues/new');
       expect(uri.queryParameters['title'], contains('[Format Contribution]: SBI (Debit)'));
       expect(uri.queryParameters['labels'], contains('dataset-contribution'));
     });

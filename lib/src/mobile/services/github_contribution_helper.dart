@@ -33,8 +33,8 @@ class DeviceDiagnostics {
 class GitHubContributionHelper {
   GitHubContributionHelper._();
 
-  static const String repoOwner = 'Jayachandran-jayy';
-  static const String repoName = 'TU-Expense-Manager';
+  static const String repoOwner = 'joshwambere';
+  static const String repoName = 'Expense-Manager';
   static const String readmeGuideUrl =
       'https://github.com/$repoOwner/$repoName#-contributing-bank-sms-formats-improving-local-ai--rag';
 

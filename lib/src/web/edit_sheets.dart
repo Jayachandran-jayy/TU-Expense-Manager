@@ -26,6 +26,7 @@ import '../core/models.dart';
 import '../core/parser.dart';
 import '../core/splits.dart';
 import '../ui_shared/palette.dart';
+import '../ui_shared/app_icon.dart';
 
 /// What the user picked out of the actions dialog.
 enum WebTxnAction { editTxn, setCategory, setNote, split, delete }
@@ -76,26 +77,26 @@ Future<WebTxnAction?> showWebTxnActions(
                 ),
                 const Divider(height: 1),
                 ListTile(
-                  leading: const Icon(Icons.edit_note_outlined),
+                  leading: const AppIcon(HugeIcons.strokeRoundedNoteEdit),
                   title: const Text('Edit transaction'),
                   subtitle: const Text('Price, date, time, and details'),
                   onTap: () =>
                       Navigator.pop(dialogContext, WebTxnAction.editTxn),
                 ),
                 ListTile(
-                  leading: const Icon(Icons.label_outline),
+                  leading: const AppIcon(HugeIcons.strokeRoundedTag01),
                   title: const Text('Change category'),
                   onTap: () =>
                       Navigator.pop(dialogContext, WebTxnAction.setCategory),
                 ),
                 ListTile(
-                  leading: const Icon(Icons.notes_outlined),
+                  leading: const AppIcon(HugeIcons.strokeRoundedNote01),
                   title: Text(txn.note.isEmpty ? 'Add a note' : 'Edit the note'),
                   subtitle: txn.note.isEmpty ? null : Text(txn.note),
                   onTap: () => Navigator.pop(dialogContext, WebTxnAction.setNote),
                 ),
                 ListTile(
-                  leading: const Icon(Icons.call_split),
+                  leading: const AppIcon(HugeIcons.strokeRoundedSplit),
                   title: Text(
                     txn.splits.isEmpty
                         ? 'Split across categories'
@@ -104,7 +105,7 @@ Future<WebTxnAction?> showWebTxnActions(
                   onTap: () => Navigator.pop(dialogContext, WebTxnAction.split),
                 ),
                 ListTile(
-                  leading: const Icon(Icons.delete_outline),
+                  leading: const AppIcon(HugeIcons.strokeRoundedDelete02),
                   title: const Text('Delete'),
                   onTap: () => Navigator.pop(dialogContext, WebTxnAction.delete),
                 ),
@@ -173,7 +174,7 @@ Future<int?> pickWebCategory(
                         ),
                         title: Text(category.name),
                         trailing: category.id == selectedId
-                            ? const Icon(Icons.check)
+                            ? const AppIcon(HugeIcons.strokeRoundedTick02)
                             : null,
                         onTap: () => Navigator.pop(sheetContext, category.id),
                       ),
@@ -447,7 +448,7 @@ class _WebSplitDialogState extends State<_WebSplitDialog> {
                           categoryName:
                               _nameOf(_otherCategory(_lines.last.categoryId)),
                         ))),
-                    icon: const Icon(Icons.add, size: 18),
+                    icon: const AppIcon(HugeIcons.strokeRoundedAdd01, size: 18),
                     label: const Text('Add a line'),
                   ),
                   const Spacer(),
@@ -554,7 +555,7 @@ class _WebSplitDialogState extends State<_WebSplitDialog> {
             onPressed: _lines.length <= 2
                 ? null
                 : () => setState(() => _lines.removeAt(index).dispose()),
-            icon: const Icon(Icons.close, size: 18),
+            icon: const AppIcon(HugeIcons.strokeRoundedCancel01, size: 18),
           ),
         ],
       ),
@@ -780,7 +781,7 @@ class _WebEditTxnDialogState extends State<_WebEditTxnDialog> {
                 contentPadding: EdgeInsets.zero,
                 title: const Text('Date & Time'),
                 subtitle: Text(formatter.format(_date)),
-                trailing: const Icon(Icons.calendar_today_outlined),
+                trailing: const AppIcon(HugeIcons.strokeRoundedCalendar01),
                 onTap: _pickDate,
               ),
               const SizedBox(height: 8),
