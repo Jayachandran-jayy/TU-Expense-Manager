@@ -56,6 +56,7 @@ dependencies:
   enough_mail: ^2.1.6        # To connect to Gmail IMAP for transaction emails
   llama_flutter_android: ^0.2.6 # On-device LLM inference for transactional SMS parsing
   local_auth: ^2.3.0          # Biometric and screen lock credential authentication
+  hugeicons: ^4.4.0
 
 dev_dependencies:
   flutter_test:
@@ -82,6 +83,19 @@ flutter:
 
   assets:
     - assets/icon/
+
+  # Outfit, SIL Open Font License (assets/fonts/OFL.txt).
+  fonts:
+    - family: Outfit
+      fonts:
+        - asset: assets/fonts/Outfit-400.ttf
+          weight: 400
+        - asset: assets/fonts/Outfit-500.ttf
+          weight: 500
+        - asset: assets/fonts/Outfit-600.ttf
+          weight: 600
+        - asset: assets/fonts/Outfit-700.ttf
+          weight: 700
 
   # An image asset can refer to one or more resolution-specific "variants", see
   # https://flutter.dev/to/resolution-aware-images

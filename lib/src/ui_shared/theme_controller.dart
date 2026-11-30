@@ -42,7 +42,15 @@ class ThemePrefs {
   Future<AppIconPack> iconPack() async {
     final SharedPreferences prefs = await SharedPreferences.getInstance();
     final String? raw = prefs.getString(_iconPackKey);
-    return AppIconPack.fromName(raw);
+    if (raw != null) return AppIconPack.fromName(raw);
+    // Nothing saved. Emojis were the default before the outlined icons, and
+    // they are the only pack that shows a category's custom emoji, so an
+    // existing install (any other setting saved) stays on them. The choice
+    // is saved so it holds once this install has settings of its own.
+    final AppIconPack pack =
+        prefs.getKeys().isEmpty ? AppIconPack.outlined : AppIconPack.emojis;
+    await prefs.setString(_iconPackKey, pack.name);
+    return pack;
   }
 
   Future<void> setIconPack(AppIconPack pack) async {
@@ -61,7 +69,7 @@ class ThemeController extends ChangeNotifier {
 
   AppThemeMode _themeMode = AppThemeMode.system;
   AppAccentColor _accentColor = AppAccentColor.blue;
-  AppIconPack _iconPack = AppIconPack.emojis;
+  AppIconPack _iconPack = AppIconPack.outlined;
   bool _loaded = false;
 
   AppThemeMode get appThemeMode => _themeMode;

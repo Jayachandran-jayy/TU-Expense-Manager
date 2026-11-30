@@ -12,6 +12,7 @@ import '../../ui_shared/loading_dialog.dart';
 import '../backup_files.dart';
 import '../database.dart';
 import '../sync_client.dart';
+import '../../ui_shared/app_icon.dart';
 
 /// Shows the server backups bottom sheet.
 Future<void> showServerBackupsSheet(
@@ -248,7 +249,7 @@ class _ServerBackupsSheetState extends State<_ServerBackupsSheet> {
             padding: const EdgeInsets.fromLTRB(20, 16, 8, 8),
             child: Row(
               children: <Widget>[
-                const Icon(Icons.backup_outlined),
+                const AppIcon(HugeIcons.strokeRoundedCloudUpload),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Text(
@@ -258,7 +259,7 @@ class _ServerBackupsSheetState extends State<_ServerBackupsSheet> {
                 ),
                 IconButton(
                   tooltip: 'Close',
-                  icon: const Icon(Icons.close),
+                  icon: const AppIcon(HugeIcons.strokeRoundedCancel01),
                   onPressed: () => Navigator.pop(context),
                 ),
               ],
@@ -279,10 +280,10 @@ class _ServerBackupsSheetState extends State<_ServerBackupsSheet> {
                   children: <Widget>[
                     Row(
                       children: <Widget>[
-                        Icon(
+                        AppIcon(
                           schedule?.enabled == true
-                              ? Icons.schedule
-                              : Icons.schedule_outlined,
+                              ? HugeIcons.strokeRoundedClock01
+                              : HugeIcons.strokeRoundedClock01,
                           size: 18,
                           color: scheme.primary,
                         ),
@@ -297,7 +298,7 @@ class _ServerBackupsSheetState extends State<_ServerBackupsSheet> {
                         ),
                         FilledButton.tonalIcon(
                           onPressed: _loading ? null : _backupNow,
-                          icon: const Icon(Icons.add, size: 18),
+                          icon: const AppIcon(HugeIcons.strokeRoundedAdd01, size: 18),
                           label: const Text('Backup now'),
                         ),
                       ],
@@ -335,7 +336,7 @@ class _ServerBackupsSheetState extends State<_ServerBackupsSheet> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: <Widget>[
-              const Icon(Icons.cloud_off, size: 48, color: Colors.grey),
+              const AppIcon(HugeIcons.strokeRoundedCloudSlowWind, size: 48, color: Colors.grey),
               const SizedBox(height: 12),
               Text(_error!, textAlign: TextAlign.center),
               const SizedBox(height: 16),
@@ -356,7 +357,7 @@ class _ServerBackupsSheetState extends State<_ServerBackupsSheet> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: <Widget>[
-              const Icon(Icons.inventory_2_outlined, size: 48, color: Colors.grey),
+              const AppIcon(HugeIcons.strokeRoundedPackage, size: 48, color: Colors.grey),
               const SizedBox(height: 12),
               const Text(
                 'No server snapshots yet.\nTap "Backup now" to create one.',
@@ -381,10 +382,10 @@ class _ServerBackupsSheetState extends State<_ServerBackupsSheet> {
           contentPadding: const EdgeInsets.symmetric(vertical: 4, horizontal: 8),
           leading: CircleAvatar(
             backgroundColor: badgeColor.withValues(alpha: 0.15),
-            child: Icon(
+            child: AppIcon(
               item.isSafetyBackup
-                  ? Icons.shield_outlined
-                  : (item.isAuto ? Icons.schedule : Icons.touch_app),
+                  ? HugeIcons.strokeRoundedShield01
+                  : (item.isAuto ? HugeIcons.strokeRoundedClock01 : HugeIcons.strokeRoundedTouch01),
               color: badgeColor,
               size: 20,
             ),

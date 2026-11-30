@@ -12,6 +12,7 @@ import '../../core/splits.dart';
 import '../../ui_shared/palette.dart';
 import '../database.dart';
 import 'category_picker_sheet.dart';
+import '../../ui_shared/app_icon.dart';
 
 /// One editable row of the split screen. The controller lives here rather than
 /// in a list beside the data so that deleting a row cannot leave the two out of
@@ -299,7 +300,7 @@ class _SplitScreenState extends State<SplitScreen> {
                 alignment: Alignment.centerLeft,
                 child: TextButton.icon(
                   onPressed: _addRow,
-                  icon: const Icon(Icons.add),
+                  icon: const AppIcon(HugeIcons.strokeRoundedAdd01),
                   label: const Text('Add row'),
                 ),
               );
@@ -338,8 +339,8 @@ class _SplitScreenState extends State<SplitScreen> {
                                   borderRadius: 6,
                                 )
                               else
-                                Icon(
-                                  Icons.category_outlined,
+                                AppIcon(
+                                  HugeIcons.strokeRoundedDashboardSquare01,
                                   size: 18,
                                   color: theme.colorScheme.primary,
                                 ),
@@ -396,7 +397,7 @@ class _SplitScreenState extends State<SplitScreen> {
                       // Below two rows there is nothing left to split.
                       onPressed:
                           _rows.length > 2 ? () => _removeRow(index) : null,
-                      icon: const Icon(Icons.close),
+                      icon: const AppIcon(HugeIcons.strokeRoundedCancel01),
                     ),
                   ),
                 ],

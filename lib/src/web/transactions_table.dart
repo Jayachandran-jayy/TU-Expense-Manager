@@ -29,6 +29,7 @@ import '../core/splits.dart';
 import '../ui_shared/palette.dart';
 import '../ui_shared/shared_controls.dart';
 import '../ui_shared/transactions_tab.dart';
+import '../ui_shared/app_icon.dart';
 
 /// The width at which the table replaces the phone's card list.
 ///
@@ -269,12 +270,12 @@ Widget _laidOut(List<Widget> cells) {
 /// A switch over the enum rather than "index 0 is descending", so adding an order
 /// to [LedgerSort] is a compile error here rather than an arrow that quietly
 /// points the wrong way.
-IconData _arrowFor(LedgerSort sort) => switch (sort) {
-      LedgerSort.newest || LedgerSort.largest => Icons.arrow_downward,
+HugeIconData _arrowFor(LedgerSort sort) => switch (sort) {
+      LedgerSort.newest || LedgerSort.largest => HugeIcons.strokeRoundedArrowDown02,
       LedgerSort.oldest ||
       LedgerSort.smallest ||
       LedgerSort.merchant =>
-        Icons.arrow_upward,
+        HugeIcons.strokeRoundedArrowUp02,
     };
 
 // ---------------------------------------------------------------------------
@@ -415,7 +416,7 @@ class _HeaderCell extends StatelessWidget {
         ),
         if (active != null) ...<Widget>[
           const SizedBox(width: 4),
-          Icon(_arrowFor(active), size: 14, color: theme.colorScheme.primary),
+          AppIcon(_arrowFor(active), size: 14, color: theme.colorScheme.primary),
         ],
       ],
     );
@@ -568,7 +569,7 @@ class _TableRowState extends State<_TableRow> {
                 : Opacity(
                     opacity: _hovering ? 1 : 0,
                     child: IconButton(
-                      icon: const Icon(Icons.delete_outline, size: 18),
+                      icon: const AppIcon(HugeIcons.strokeRoundedDelete02, size: 18),
                       tooltip: 'Delete this transaction',
                       visualDensity: VisualDensity.compact,
                       // Kept interactive while invisible would be a trap; kept
@@ -603,8 +604,8 @@ class _TableRowState extends State<_TableRow> {
           ),
           if (txn.hasNote) ...<Widget>[
             const SizedBox(width: 8),
-            Icon(
-              Icons.sticky_note_2_outlined,
+            AppIcon(
+              HugeIcons.strokeRoundedNote,
               size: 13,
               color: theme.colorScheme.onSurfaceVariant,
             ),
@@ -742,7 +743,7 @@ class _FilterToolbar extends StatelessWidget {
               if (onlyMonth != null)
                 IconButton(
                   tooltip: 'Previous month',
-                  icon: const Icon(Icons.chevron_left),
+                  icon: const AppIcon(HugeIcons.strokeRoundedArrowLeft01),
                   visualDensity: VisualDensity.compact,
                   onPressed: () => onFiltersChanged(
                       filters.copyWith(months: <YearMonth>{onlyMonth.plus(-1)})),
@@ -760,7 +761,7 @@ class _FilterToolbar extends StatelessWidget {
               if (onlyMonth != null)
                 IconButton(
                   tooltip: 'Next month',
-                  icon: const Icon(Icons.chevron_right),
+                  icon: const AppIcon(HugeIcons.strokeRoundedArrowRight01),
                   visualDensity: VisualDensity.compact,
                   onPressed: onlyMonth.compareTo(currentMonth) < 0
                       ? () => onFiltersChanged(
@@ -913,7 +914,7 @@ class _FacetMenuState<T> extends State<_FacetMenu<T>> {
                     decoration: InputDecoration(
                       isDense: true,
                       hintText: 'Find a ${widget.label.toLowerCase()}',
-                      prefixIcon: const Icon(Icons.search, size: 18),
+                      prefixIcon: const AppIcon(HugeIcons.strokeRoundedSearch01, size: 18),
                       border: const OutlineInputBorder(),
                     ),
                     onChanged: (String q) => setState(() => _query = q),
@@ -955,16 +956,16 @@ class _FacetMenuState<T> extends State<_FacetMenu<T>> {
                       return ListTile(
                         dense: true,
                         leading: widget.single
-                            ? Icon(
+                            ? AppIcon(
                                 on
-                                    ? Icons.radio_button_checked
-                                    : Icons.radio_button_unchecked,
+                                    ? HugeIcons.strokeRoundedRadioButton
+                                    : HugeIcons.strokeRoundedCircle,
                                 size: 18,
                               )
-                            : Icon(
+                            : AppIcon(
                                 on
-                                    ? Icons.check_box
-                                    : Icons.check_box_outline_blank,
+                                    ? HugeIcons.strokeRoundedCheckmarkSquare02
+                                    : HugeIcons.strokeRoundedSquare,
                                 size: 18,
                               ),
                         title: Row(
@@ -1057,14 +1058,14 @@ class _SearchFieldState extends State<_SearchField> {
         decoration: InputDecoration(
           isDense: true,
           hintText: 'Search notes or merchants',
-          prefixIcon: const Icon(Icons.search, size: 20),
+          prefixIcon: const AppIcon(HugeIcons.strokeRoundedSearch01, size: 20),
           // Driven by the shell's value rather than the controller's: this widget
           // repaints when the shell rebuilds, and the shell is what knows the
           // query changed.
           suffixIcon: widget.value.isEmpty
               ? null
               : IconButton(
-                  icon: const Icon(Icons.close, size: 18),
+                  icon: const AppIcon(HugeIcons.strokeRoundedCancel01, size: 18),
                   tooltip: 'Clear search',
                   onPressed: () {
                     _controller.clear();
@@ -1244,25 +1245,25 @@ class _EmptyState extends StatelessWidget {
   Widget build(BuildContext context) {
     final ThemeData theme = Theme.of(context);
 
-    final (IconData icon, String title, String? defaultDetail) =
+    final (HugeIconData icon, String title, String? defaultDetail) =
         switch (reason) {
       EmptyReason.ledgerEmpty => (
-          Icons.receipt_long_outlined,
+          HugeIcons.strokeRoundedInvoice01,
           'No transactions yet',
           'Scan your SMS inbox, or paste a bank alert to test the parser.',
         ),
       EmptyReason.search => (
-          Icons.search_off,
+          HugeIcons.strokeRoundedSearchRemove,
           'No transactions match this search',
           null,
         ),
       EmptyReason.facets => (
-          Icons.filter_alt_off_outlined,
+          HugeIcons.strokeRoundedFilterRemove,
           'No transactions match these filters',
           null,
         ),
       EmptyReason.month => (
-          Icons.calendar_month_outlined,
+          HugeIcons.strokeRoundedCalendar03,
           'Nothing in ${periodLabel(months)} yet',
           'Transactions appear here as your bank texts arrive.',
         ),
@@ -1275,7 +1276,7 @@ class _EmptyState extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: <Widget>[
-            Icon(icon, size: 56, color: theme.colorScheme.outline),
+            AppIcon(icon, size: 56, color: theme.colorScheme.outline),
             const SizedBox(height: 16),
             Text(title, textAlign: TextAlign.center,
                 style: theme.textTheme.titleMedium),
@@ -1293,13 +1294,13 @@ class _EmptyState extends StatelessWidget {
             if (reason == EmptyReason.month)
               FilledButton.tonalIcon(
                 onPressed: onShowAllMonths,
-                icon: const Icon(Icons.event_repeat_outlined),
+                icon: const AppIcon(HugeIcons.strokeRoundedCalendarSync),
                 label: const Text('Show all months'),
               )
             else if (reason != EmptyReason.ledgerEmpty)
               FilledButton.tonalIcon(
                 onPressed: onClear,
-                icon: const Icon(Icons.clear),
+                icon: const AppIcon(HugeIcons.strokeRoundedCancel01),
                 label: const Text('Clear filters'),
               ),
           ],

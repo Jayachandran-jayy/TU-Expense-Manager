@@ -3,6 +3,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tu_expense_tracker/main.dart';
+import 'package:tu_expense_tracker/src/ui_shared/app_icon.dart';
+import 'support/icon_finders.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -264,7 +266,7 @@ void main() {
       expect(find.text('🍜'), findsOneWidget);
     });
 
-    testWidgets('CategoryAvatar renders vector icons in outlined & filled packs even with explicit emoji',
+    testWidgets('CategoryAvatar renders vector icons in the outlined pack even with explicit emoji',
         (WidgetTester tester) async {
       final controller = ThemeController.instance;
       await controller.setIconPack(AppIconPack.outlined);
@@ -292,35 +294,8 @@ void main() {
       await tester.pump();
 
       // In outlined mode, vector icons are rendered
-      expect(find.byIcon(Icons.local_grocery_store_outlined), findsOneWidget);
-      expect(find.byIcon(Icons.restaurant_outlined), findsOneWidget);
-
-      // In filled mode, filled vector icons are rendered
-      await controller.setIconPack(AppIconPack.filled);
-      await tester.pumpWidget(
-        MaterialApp(
-          home: Scaffold(
-            body: Column(
-              children: const <Widget>[
-                CategoryAvatar(
-                  category: 'Groceries',
-                  explicitIcon: '🥑',
-                  size: 44,
-                ),
-                CategoryAvatar(
-                  category: 'Food & Dining',
-                  explicitIcon: '🍜',
-                  size: 44,
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-      await tester.pump();
-
-      expect(find.byIcon(Icons.local_grocery_store), findsOneWidget);
-      expect(find.byIcon(Icons.restaurant), findsOneWidget);
+      expect(findAppIcon(HugeIcons.strokeRoundedShoppingCart01), findsOneWidget);
+      expect(findAppIcon(HugeIcons.strokeRoundedRestaurant01), findsOneWidget);
     });
   });
 }

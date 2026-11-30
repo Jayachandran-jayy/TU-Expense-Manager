@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:intl/intl.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tu_expense_tracker/main.dart';
 
 void main() {
@@ -132,6 +133,12 @@ void main() {
   });
 
   group('TransactionsTab & Card Rendering', () {
+    // Line icons are the default pack now; these tests are about emoji badges.
+    setUp(() async {
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+      await ThemeController.instance.setIconPack(AppIconPack.emojis);
+    });
+
     testWidgets('TransactionsTab renders modern fintech card with category squircle emoji badge',
         (WidgetTester tester) async {
       tester.view.physicalSize = const Size(800, 1600);
@@ -203,7 +210,7 @@ void main() {
           .firstWhere((Card c) => c.shape != null);
       final RoundedRectangleBorder shape =
           card.shape! as RoundedRectangleBorder;
-      expect(shape.borderRadius, BorderRadius.circular(16));
+      expect(shape.borderRadius, BorderRadius.circular(AppRadius.field));
     });
 
     testWidgets('TransactionsTab renders credit transaction with credit badge',

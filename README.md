@@ -17,7 +17,10 @@
 
 <p align="center">
   <a href="https://github.com/sponsors/Jayachandran-jayy">
-    <img src="https://img.shields.io/badge/Sponsor-GitHub%20Sponsors-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="Sponsor on GitHub" />
+    <img src="https://img.shields.io/badge/Sponsor-Jayachandran--jayy-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="Sponsor Jayachandran-jayy on GitHub" />
+  </a>
+  <a href="https://github.com/sponsors/joshwambere">
+    <img src="https://img.shields.io/badge/Sponsor-joshwambere-ea4aaa?style=for-the-badge&logo=githubsponsors&logoColor=white" alt="Sponsor joshwambere on GitHub" />
   </a>
 </p>
 
@@ -77,7 +80,7 @@ For unformatted or non-standard SMS messages where deterministic regex patterns 
 - **Background Fallback**: When enabled in Settings, the AI automatically steps in when regular regex parsing fails during SMS scans.
 - **Scan Existing SMS for Review (`ScanReviewScreen`)**: Run a full inbox and unadded SMS scan on demand using both regex and on-device AI. Found transactions are presented in an interactive review checklist where you can toggle candidates, inspect raw SMS bodies, see cumulative totals, and batch-add them with one tap.
 - **Unified Paste Transaction Dialog (`PasteTransactionDialog`)**: Directly paste any bank SMS or email notification text from your clipboard. The system cascades through SMS patterns, email templates, and on-device AI to extract details and opens `AddTransactionScreen` pre-filled for rapid confirmation.
-- **✨ AI Quick Actions**: Accessible via the Transaction Actions bottom sheet (`Icons.grid_view_rounded`) in the Transactions toolbar whenever AI is available, giving instant access to Scan Existing SMS and Paste Transaction tools.
+- **✨ AI Quick Actions**: Accessible via the Transaction Actions bottom sheet (the grid icon) in the Transactions toolbar whenever AI is available, giving instant access to Scan Existing SMS and Paste Transaction tools.
 - **Interactive Parsing from Inbox**: In the **Unadded SMS** inbox, tap the ✨ **Parse with on-device AI** button on any message to parse it and prefill `AddTransactionScreen` for instant review.
 - **In-App Management**: Download the Qwen 2.5 model with live progress or import your own GGUF weights, inspect storage usage, and toggle fallback anytime in Settings.
 
@@ -144,7 +147,8 @@ Banks often send inconsistent names for the exact same account or shop (e.g., `H
 ### 9. 🎨 Themes, Pitch Black OLED & Emoji Icon Packs
 - **OLED Pitch Black**: True `#000000` pixel shut-off for AMOLED displays to maximize battery life.
 - **8 Curated Accent Colors**: Classic Blue, Crimson Red, Emerald Green, Royal Purple, Sunset Orange, Rose Pink, Teal/Cyan, and Cyber Amber.
-- **Icon Packs & Smart Emoji Avatars**: Choose between Vibrant Emojis (WhatsApp/Fluent style), Clean Minimalist Outlines, or Modern Filled icons with smart keyword auto-matching.
+- **Icon Packs & Smart Emoji Avatars**: Choose between Vibrant Emojis (WhatsApp/Fluent style) and Minimalist Outlined icons (Hugeicons), with smart keyword auto-matching.
+- **Calm, Neutral Look**: Outfit typeface, Hugeicons outline icons everywhere, soft grey surfaces without borders, a slate hero card for the month's spend, and a floating bottom bar with its own round add button.
 
 ### 10. 💾 Human-Readable Excel Backup & Optional Web Sync
 - **1-Click Spreadsheet Backup**: Export your entire financial history to a standard `.xlsx` workbook viewable directly in Google Sheets or Excel. Restore with full database validation anytime.
@@ -236,7 +240,7 @@ Follow these simple steps to install the app on your Android phone:
 Install directly via the official [F-Droid Catalog](https://f-droid.org/packages/com.tu.expense.manager/) or through F-Droid client apps (F-Droid, Droid-ify, Neo Store). Updates are managed automatically.
 
 #### Option B: Direct APK Download (GitHub Releases)
-1. Go to the [Releases](https://github.com/Jayachandran-jayy/TU-Expense-Manager/releases) page.
+1. Go to the [Releases](https://github.com/joshwambere/Expense-Manager/releases) page.
 2. Download the split `.apk` for your device architecture (most modern phones use `app-arm64-v8a-release.apk`, or download `app-release.apk` for the universal installer).
 3. If your web browser shows a message saying *"File might be harmful"*, tap **Download anyway**.
 
@@ -582,8 +586,8 @@ Every category in the app features a colorful, unique emoji representation (What
 
 The transactions ledger uses a modern fintech card presentation inspired by Revolut and Copilot Money:
 
-- **16px Rounded Cards**: Smooth 16px corner radius (`BorderRadius.circular(16)`) with crisp hairline borders and zero elevation.
-- **Tinted Squircle Badges**: 44x44 tinted squircle avatar (`BorderRadius.circular(12)`) with a 15% alpha background tint of the category chart hue, enclosing a bold 22px category emoji (or `💰` for credits).
+- **Rounded Cards**: Borderless 20px cards (`AppRadius.field`) on a soft grey surface with zero elevation; a selected row gets an accent outline.
+- **Tinted Squircle Badges**: 48x48 borderless pastel tile (`BorderRadius.circular(14)`, a 16% tint of the category hue, 22% in dark mode), holding the category emoji or its outline icon (or the wallet for credits).
 - **Clear Typography & Directional Color**: Bold merchant titles, concise metadata subtext, 8px rounded category badge with border, and right-aligned bold amounts with explicit `+` (green) for credits and `-` for debits.
 
 ### Notes
@@ -739,8 +743,10 @@ AGP 8+. The fork is API-identical; only the import differs.
 
 ## Usage
 
-Three destinations on a bottom navigation bar: **Dashboard**, **Transactions** and
-**Settings**. The app opens on the Dashboard.
+Four tabs on a floating bottom bar: **Dashboard**, **Transactions**, **Budgets** and
+**Settings**, with a round **+** button at its right end that adds a transaction from any
+tab (hidden while rows are selected). Tab labels are hidden but read out by screen readers
+and shown as tooltips. The app opens on the Dashboard.
 
 **Both screens are scoped to a month, and open on the current one.** The ledger used to be
 unbounded, which made its headline total mean "everything since I installed the app" — a
@@ -881,7 +887,7 @@ The list is the working surface — there is nowhere else to go to change someth
   for the menu can land on it, and unlike a swipe nothing about tapping an app bar icon
   reads as  destructive, but cannot happen by accidental tap (unlike a dialog) because a swipe
   gesture is deliberate and the Undo notification catches it.
-- **Paste an SMS** (FAB) feeds a message straight into the parser, prefilled with a
+- **Paste an SMS** feeds a message straight into the parser, prefilled with a
   sample, so the pipeline can be exercised without SMS permission.
 - **Merge merchant** and **Merge card / account** open the merge screen with that row's
   name already ticked. They act on the name rather than on the transaction — the row is
@@ -947,7 +953,7 @@ The settings destination on the navigation bar houses:
 ### Appearance & Themes
 
 - **Two-Tier Customization**: Choose your base theme mode (**System**, **Light**, **Dark**, or **OLED Black**) via the clean icon & label dropdown selector, and customize your primary accent seed across 8 curated vibrant color palettes (**Classic Blue**, **Crimson Red**, **Emerald Green**, **Royal Purple**, **Sunset Orange**, **Rose Pink**, **Teal/Cyan**, and **Cyber Amber**).
-- **Multi-Style Icon Packs & Smart Emojis**: Switch between **Vibrant Emojis** (playful colorful emoji avatars), **Minimalist Outlined** (clean monochrome outlined vector icons), and **Modern Filled** (sharp solid filled vector icons). Seeded and keyword-matched emojis automatically support essential categories including 🛒 Grocery, 🍔 Food, ⛽ Fuel, 🛍️ Shopping, 💡 Bills, ✈️ Travel, 🎬 Entertainment, 💊 Health, 💰 Income, 🏦 Loans/EMI, 🥚 Egg, and 🍗/🥩/🐟 Non-Veg/Meat/Fish, with dynamic legacy fallback upgrade for existing records.
+- **Icon Packs & Smart Emojis**: Switch between **Vibrant Emojis** (playful colorful emoji avatars) and **Minimalist Outlined** (Hugeicons outline icons). New installs start on Minimalist Outlined; an install updated from an older version keeps Vibrant Emojis, so custom category emojis stay on screen. A saved `filled` choice from older versions now opens as Minimalist Outlined. Seeded and keyword-matched emojis automatically support essential categories including 🛒 Grocery, 🍔 Food, ⛽ Fuel, 🛍️ Shopping, 💡 Bills, ✈️ Travel, 🎬 Entertainment, 💊 Health, 💰 Income, 🏦 Loans/EMI, 🥚 Egg, and 🍗/🥩/🐟 Non-Veg/Meat/Fish, with dynamic legacy fallback upgrade for existing records.
 - **End-to-End Category Icon Synchronization**: Custom category icons assigned on the mobile app are preserved in JSON backup snapshots and accurately rendered across all web views (desktop transactions table category pills, facet dropdowns, breakdown chips, and dashboard category charts).
 - **OLED Pitch Black**: Built specifically for AMOLED/OLED displays to minimize battery consumption and eye strain, rendering true `#000000` pitch black scaffold and navigation bars with `#121418` obsidian elevated containers for clear card separation.
 - **Instant Persistence & Web Sync**: Theme preferences are persisted instantly and synchronized seamlessly across both the Android mobile application and the desktop web client.
@@ -1354,12 +1360,12 @@ git tag v1.2.0 && git push origin v1.2.0
 
 That builds the signed APK and attaches it to a GitHub Release, and separately
 builds the `linux/amd64` image and pushes it to
-`ghcr.io/jayachandran-jayy/tu-expense-server:1.2.0` and `:latest`.
+`ghcr.io/joshwambere/tu-expense-server:1.2.0` and `:latest`.
 
 **One thing to do once, after the first tag.** A new GHCR package is private even
 when the repository is public, so ZimaOS pulling it gets `denied` — which reads
 like a wrong image name rather than a permissions problem. Make it public at
-*github.com/Jayachandran-jayy?tab=packages → tu-expense-server → Package settings →
+*github.com/joshwambere?tab=packages → tu-expense-server → Package settings →
 Change visibility*, or keep it private and run
 `docker login ghcr.io` on the box with a token that has `read:packages`.
 
@@ -1576,5 +1582,5 @@ a set.
 
 If TU Expense Tracker saves you time, helps you budget, or keeps your personal financial data private, consider supporting the project:
 
-- **[Sponsor on GitHub](https://github.com/sponsors/Jayachandran-jayy)** — directly support open-source maintenance, continuous updates, and new bank SMS parsers.
+- **Sponsor on GitHub: [Jayachandran-jayy](https://github.com/sponsors/Jayachandran-jayy) or [joshwambere](https://github.com/sponsors/joshwambere)** — directly support open-source maintenance, continuous updates, and new bank SMS parsers.
 

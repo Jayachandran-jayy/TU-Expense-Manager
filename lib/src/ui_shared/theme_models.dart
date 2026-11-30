@@ -2,19 +2,20 @@
 library;
 
 import 'package:flutter/material.dart';
+import 'app_icon.dart';
 
 /// The base brightness or visual style for the app.
 enum AppThemeMode {
-  system('System', 'Match device settings', Icons.brightness_auto_outlined),
-  light('Light', 'Clean light appearance', Icons.light_mode_outlined),
-  dark('Dark', 'Material 3 charcoal dark', Icons.dark_mode_outlined),
-  oled('OLED Black', 'Pure black for OLED screens', Icons.contrast);
+  system('System', 'Match device settings', HugeIcons.strokeRoundedSunCloud02),
+  light('Light', 'Clean light appearance', HugeIcons.strokeRoundedSun03),
+  dark('Dark', 'Material 3 charcoal dark', HugeIcons.strokeRoundedMoon02),
+  oled('OLED Black', 'Pure black for OLED screens', HugeIcons.strokeRoundedContrast);
 
   const AppThemeMode(this.label, this.subtitle, this.icon);
 
   final String label;
   final String subtitle;
-  final IconData icon;
+  final HugeIconData icon;
 
   /// Translates to Flutter's [ThemeMode].
   ///
@@ -34,7 +35,7 @@ enum AppThemeMode {
 
 /// The available accent color seeds.
 enum AppAccentColor {
-  blue('Classic Blue', Color(0xFF00518F)),
+  blue('Classic Blue', Color(0xFF456BD6)),
   red('Crimson Red', Color(0xFFD32F2F)),
   green('Emerald Green', Color(0xFF00897B)),
   purple('Royal Purple', Color(0xFF7C3AED)),
@@ -58,20 +59,20 @@ enum AppAccentColor {
 
 /// The icon rendering pack used for category badges across the app.
 enum AppIconPack {
-  emojis('Vibrant Emojis', 'Colorful emojis in tinted squircles', Icons.emoji_emotions_outlined),
-  outlined('Minimalist Outlined', 'Clean wireframe Material icons', Icons.category_outlined),
-  filled('Modern Filled', 'Solid Material filled icons', Icons.category);
+  emojis('Vibrant Emojis', 'Colorful emojis in tinted squircles', HugeIcons.strokeRoundedSmile),
+  outlined('Minimalist Outlined', 'Clean outline icons', HugeIcons.strokeRoundedDashboardSquare01);
 
   const AppIconPack(this.label, this.subtitle, this.icon);
 
   final String label;
   final String subtitle;
-  final IconData icon;
+  final HugeIconData icon;
 
-  /// Parses a serialized name or returns [AppIconPack.emojis] as fallback.
+  /// Parses a serialized name or returns [AppIconPack.outlined] as fallback:
+  /// line icons on pastel tiles are the default look.
   static AppIconPack fromName(String? name) => AppIconPack.values.firstWhere(
         (pack) => pack.name.toLowerCase() == name?.toLowerCase(),
-        orElse: () => AppIconPack.emojis,
+        orElse: () => AppIconPack.outlined,
       );
 }
 

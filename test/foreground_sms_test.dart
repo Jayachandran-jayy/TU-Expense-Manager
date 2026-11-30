@@ -209,7 +209,7 @@ void main() {
       expect(smsSource.listenCalled, isTrue);
 
       // Switch to Transactions tab (Tab 2)
-      await tester.tap(find.byIcon(Icons.receipt_long_outlined));
+      await tester.tap(find.byTooltip('Transactions'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
 
@@ -251,7 +251,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
 
       // Switch to Transactions tab
-      await tester.tap(find.byIcon(Icons.receipt_long_outlined));
+      await tester.tap(find.byTooltip('Transactions'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
 
@@ -283,7 +283,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
 
       // Switch to Transactions tab
-      await tester.tap(find.byIcon(Icons.receipt_long_outlined));
+      await tester.tap(find.byTooltip('Transactions'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
 
@@ -338,7 +338,7 @@ void main() {
       expect(smsSource.readInboxCalls, greaterThan(initialScanCount));
 
       // Switch to Transactions tab to verify AMAZON appeared
-      await tester.tap(find.byIcon(Icons.receipt_long_outlined));
+      await tester.tap(find.byTooltip('Transactions'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
 
@@ -391,7 +391,7 @@ void main() {
       await tester.pump(const Duration(milliseconds: 100));
 
       // Switch to Transactions tab
-      await tester.tap(find.byIcon(Icons.receipt_long_outlined));
+      await tester.tap(find.byTooltip('Transactions'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
 
@@ -528,7 +528,7 @@ void main() {
       expect(find.text('Dashboard'), findsWidgets);
 
       // Switch to Transactions tab
-      await tester.tap(find.byIcon(Icons.receipt_long_outlined));
+      await tester.tap(find.byTooltip('Transactions'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 100));
 

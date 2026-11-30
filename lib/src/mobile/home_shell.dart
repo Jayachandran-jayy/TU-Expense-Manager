@@ -52,7 +52,9 @@ import 'services/github_contribution_helper.dart';
 import 'services/local_llm_service.dart';
 import 'widgets/app_lock_wrapper.dart';
 import 'widgets/paste_transaction_dialog.dart';
+import 'widgets/shell_nav_bar.dart';
 import 'widgets/undo_toast.dart';
+import '../ui_shared/app_icon.dart';
 
 
 class TuExpenseTrackerApp extends StatelessWidget {
@@ -115,16 +117,18 @@ class _ScanResult {
 /// that makes such a number mean something else without saying so. Same move
 /// [LedgerSort] and [NameKind] already make.
 enum HomeTab {
-  dashboard('Dashboard', Icons.pie_chart_outline, Icons.pie_chart),
-  transactions('Transactions', Icons.receipt_long_outlined, Icons.receipt_long),
-  budgets('Budgets', Icons.account_balance_wallet_outlined, Icons.account_balance_wallet),
-  settings('Settings', Icons.settings_outlined, Icons.settings);
+  dashboard('Dashboard', HugeIcons.strokeRoundedHome01),
+  transactions('Transactions', HugeIcons.strokeRoundedInvoice01),
+  budgets('Budgets', HugeIcons.strokeRoundedPieChart),
+  settings('Settings', HugeIcons.strokeRoundedSettings01);
 
-  const HomeTab(this.label, this.icon, this.selectedIcon);
+  const HomeTab(this.label, this.icon);
 
   final String label;
-  final IconData icon;
-  final IconData selectedIcon;
+
+  /// A Hugeicons outline glyph: the bar marks the selected tab without
+  /// filling its icon.
+  final HugeIconData icon;
 }
 
 /// One ledger, three screens: the charts over it, the list itself — filter,
@@ -1396,7 +1400,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                 padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
                 child: Row(
                   children: [
-                    Icon(Icons.auto_awesome, color: colorScheme.primary),
+                    AppIcon(HugeIcons.strokeRoundedSparkles, color: colorScheme.primary),
                     const SizedBox(width: 12),
                     Text(
                       'On-Device AI Tools',
@@ -1409,7 +1413,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
               ),
               const Divider(),
               ListTile(
-                leading: const Icon(Icons.document_scanner_outlined),
+                leading: const AppIcon(HugeIcons.strokeRoundedDocumentValidation),
                 title: const Text('Scan SMS for review'),
                 subtitle: const Text(
                   'Scan existing messages to find and select transactions',
@@ -1420,7 +1424,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                 },
               ),
               ListTile(
-                leading: const Icon(Icons.content_paste_outlined),
+                leading: const AppIcon(HugeIcons.strokeRoundedClipboardPaste),
                 title: const Text('Paste SMS or Email'),
                 subtitle: const Text(
                   'Paste text from bank alerts to extract details automatically',
@@ -1524,7 +1528,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
       alignment: Alignment.center,
       children: <Widget>[
         IconButton(
-          icon: const Icon(Icons.inbox),
+          icon: const AppIcon(HugeIcons.strokeRoundedInbox),
           tooltip: 'Unadded SMS',
           onPressed: _openUnaddedSms,
         ),
@@ -1557,7 +1561,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
       leading: IconButton(
         tooltip: 'Cancel',
         onPressed: _clearSelection,
-        icon: const Icon(Icons.close),
+        icon: const AppIcon(HugeIcons.strokeRoundedCancel01),
       ),
       title: Text('${_selected.length} selected'),
       actions: <Widget>[
@@ -1566,12 +1570,12 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
           onPressed: () => setState(() => _selected
             ..clear()
             ..addAll(visible.map((LedgerEntry e) => e.txn.id))),
-          icon: const Icon(Icons.select_all),
+          icon: const AppIcon(HugeIcons.strokeRoundedCheckList),
         ),
         IconButton(
           tooltip: 'Delete',
           onPressed: _confirmBulkDelete,
-          icon: const Icon(Icons.delete_outline),
+          icon: const AppIcon(HugeIcons.strokeRoundedDelete02),
         ),
       ],
     );
@@ -1599,7 +1603,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                       const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
                   child: Row(
                     children: <Widget>[
-                      Icon(Icons.grid_view_rounded, color: colorScheme.primary),
+                      AppIcon(HugeIcons.strokeRoundedGridView, color: colorScheme.primary),
                       const SizedBox(width: 12),
                       Text(
                         'Transaction actions',
@@ -1612,7 +1616,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                 ),
                 const Divider(),
                 ListTile(
-                  leading: const Icon(Icons.sms_outlined),
+                  leading: const AppIcon(HugeIcons.strokeRoundedMessage01),
                   title: const Text('Check for new SMS'),
                   trailing: _scanning
                       ? const SizedBox(
@@ -1627,7 +1631,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                   },
                 ),
                 ListTile(
-                  leading: const Icon(Icons.inbox_outlined),
+                  leading: const AppIcon(HugeIcons.strokeRoundedInbox),
                   title: const Text('Unadded SMS'),
                   trailing: unread > 0
                       ? Container(
@@ -1655,7 +1659,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                   },
                 ),
                 ListTile(
-                  leading: const Icon(Icons.mail_outline),
+                  leading: const AppIcon(HugeIcons.strokeRoundedMail01),
                   title: const Text('Email transactions'),
                   onTap: () {
                     Navigator.pop(sheetContext);
@@ -1663,7 +1667,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                   },
                 ),
                 ListTile(
-                  leading: const Icon(Icons.picture_as_pdf_outlined),
+                  leading: const AppIcon(HugeIcons.strokeRoundedPdf01),
                   title: const Text('Import bank statement'),
                   onTap: () {
                     Navigator.pop(sheetContext);
@@ -1672,7 +1676,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                 ),
                 if (_isAiModelAvailable)
                   ListTile(
-                    leading: const Icon(Icons.auto_awesome),
+                    leading: const AppIcon(HugeIcons.strokeRoundedSparkles),
                     title: const Text('AI tools'),
                     onTap: () {
                       Navigator.pop(sheetContext);
@@ -1680,7 +1684,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                     },
                   ),
                 ListTile(
-                  leading: const Icon(Icons.content_paste_outlined),
+                  leading: const AppIcon(HugeIcons.strokeRoundedClipboardPaste),
                   title: const Text('Paste transaction'),
                   onTap: () {
                     Navigator.pop(sheetContext);
@@ -1688,7 +1692,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                   },
                 ),
                 ListTile(
-                  leading: const Icon(Icons.delete_outline),
+                  leading: const AppIcon(HugeIcons.strokeRoundedDelete02),
                   title: const Text('Deleted transactions'),
                   onTap: () {
                     Navigator.pop(sheetContext);
@@ -1696,7 +1700,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                   },
                 ),
                 ListTile(
-                  leading: const Icon(Icons.refresh_outlined),
+                  leading: const AppIcon(HugeIcons.strokeRoundedRefresh),
                   title: const Text('Rescan all messages'),
                   onTap: () {
                     Navigator.pop(sheetContext);
@@ -1717,7 +1721,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
       actions: <Widget>[
         IconButton(
           tooltip: 'Actions',
-          icon: const Icon(Icons.grid_view_rounded),
+          icon: const AppIcon(HugeIcons.strokeRoundedGridView),
           onPressed: _openTransactionActionsSheet,
         ),
         _connectionDot(),
@@ -1741,7 +1745,6 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
 
   @override
   Widget build(BuildContext context) {
-    final bool onLedger = _tab == HomeTab.transactions;
     final bool selecting = _selected.isNotEmpty;
     final view = _derive();
 
@@ -1845,23 +1848,16 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
             ],
           ),
         ),
-        floatingActionButton: onLedger && !selecting
-            ? FloatingActionButton.extended(
-                onPressed: _openAddTransaction,
-                icon: const Icon(Icons.add),
-                label: const Text('Add Transaction'),
-              )
-            : null,
-        bottomNavigationBar: NavigationBar(
+        // The add button sits at the right end of the bar, so adding is one
+        // tap from every tab rather than only from the ledger. It is hidden
+        // while rows are selected, as the old add button was.
+        bottomNavigationBar: ShellNavBar(
           selectedIndex: _tab.index,
-          onDestinationSelected: (int i) => _selectTab(HomeTab.values[i]),
-          destinations: <NavigationDestination>[
+          onSelected: (int i) => _selectTab(HomeTab.values[i]),
+          onAdd: selecting ? null : _openAddTransaction,
+          items: <ShellNavItem>[
             for (final HomeTab tab in HomeTab.values)
-              NavigationDestination(
-                icon: Icon(tab.icon),
-                selectedIcon: Icon(tab.selectedIcon),
-                label: tab.label,
-              ),
+              ShellNavItem(label: tab.label, icon: tab.icon),
           ],
         ),
       ),

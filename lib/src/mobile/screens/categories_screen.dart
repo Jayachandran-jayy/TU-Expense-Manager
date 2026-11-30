@@ -8,6 +8,7 @@ import '../../ui_shared/emoji_picker_sheet.dart';
 import '../../ui_shared/palette.dart';
 import '../database.dart';
 import '../widgets/undo_toast.dart';
+import '../../ui_shared/app_icon.dart';
 
 /// Every category, what is filed under it, and the two ways to change the list:
 /// add one, or be rid of one.
@@ -181,7 +182,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
             ? null
             : FloatingActionButton.extended(
                 onPressed: _add,
-                icon: const Icon(Icons.add),
+                icon: const AppIcon(HugeIcons.strokeRoundedAdd01),
                 label: const Text('New category'),
               ),
         body: _loading
@@ -217,12 +218,12 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
                             children: <Widget>[
                               IconButton(
                                 tooltip: 'Edit $name',
-                                icon: const Icon(Icons.edit_outlined),
+                                icon: const AppIcon(HugeIcons.strokeRoundedPencilEdit01),
                                 onPressed: () => _edit(usage),
                               ),
                               IconButton(
                                 tooltip: 'Delete $name',
-                                icon: const Icon(Icons.delete_outline),
+                                icon: const AppIcon(HugeIcons.strokeRoundedDelete02),
                                 color: theme.colorScheme.error,
                                 onPressed: () => _delete(usage),
                               ),
@@ -413,7 +414,7 @@ class _CategoryEditorSheetState extends State<_CategoryEditorSheet> {
                 ),
                 TextButton.icon(
                   onPressed: _pickEmojiFromSheet,
-                  icon: const Icon(Icons.grid_view_outlined, size: 16),
+                  icon: const AppIcon(HugeIcons.strokeRoundedGridView, size: 16),
                   label: const Text('Browse all'),
                   style: TextButton.styleFrom(
                     padding: const EdgeInsets.symmetric(horizontal: 8),
@@ -523,8 +524,8 @@ class _CategoryEditorSheetState extends State<_CategoryEditorSheet> {
                               ),
                             )
                           : (isSelected
-                              ? Icon(
-                                  Icons.check,
+                              ? AppIcon(
+                                  HugeIcons.strokeRoundedTick02,
                                   color: circleColor.computeLuminance() > 0.5 ? Colors.black : Colors.white,
                                   size: 20,
                                 )

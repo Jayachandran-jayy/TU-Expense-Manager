@@ -8,6 +8,7 @@ import 'package:intl/intl.dart';
 import '../../core/parser.dart';
 import '../../ui_shared/formats.dart';
 import '../database.dart';
+import '../../ui_shared/app_icon.dart';
 
 /// A candidate transaction extracted during an SMS scan awaiting user review.
 class CandidateTransaction {
@@ -120,14 +121,14 @@ class _ScanReviewScreenState extends State<ScanReviewScreen> {
           if (widget.onShare != null)
             IconButton(
               onPressed: widget.onShare,
-              icon: const Icon(Icons.ios_share),
+              icon: const AppIcon(HugeIcons.strokeRoundedShare08),
               tooltip: 'Share this format on GitHub',
             ),
           if (_candidates.isNotEmpty)
             TextButton.icon(
               onPressed: _isSaving ? null : _toggleSelectAll,
-              icon: Icon(
-                _allSelected ? Icons.deselect : Icons.select_all,
+              icon: AppIcon(
+                _allSelected ? HugeIcons.strokeRoundedCancel01 : HugeIcons.strokeRoundedCheckList,
                 size: 18,
               ),
               label: Text(_allSelected ? 'Deselect all' : 'Select all'),
@@ -139,8 +140,8 @@ class _ScanReviewScreenState extends State<ScanReviewScreen> {
               child: Column(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  Icon(
-                    Icons.check_circle_outline,
+                  AppIcon(
+                    HugeIcons.strokeRoundedCheckmarkCircle02,
                     size: 64,
                     color: colorScheme.primary,
                   ),
@@ -167,7 +168,7 @@ class _ScanReviewScreenState extends State<ScanReviewScreen> {
                   color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.5),
                   child: Row(
                     children: [
-                      Icon(Icons.info_outline, size: 20, color: colorScheme.primary),
+                      AppIcon(HugeIcons.strokeRoundedInformationCircle, size: 20, color: colorScheme.primary),
                       const SizedBox(width: 10),
                       Expanded(
                         child: Text(
@@ -323,7 +324,7 @@ class _ScanReviewScreenState extends State<ScanReviewScreen> {
                             color: Colors.white,
                           ),
                         )
-                      : const Icon(Icons.add),
+                      : const AppIcon(HugeIcons.strokeRoundedAdd01),
                   label: Text(
                     _isSaving
                         ? 'Adding transactions...'

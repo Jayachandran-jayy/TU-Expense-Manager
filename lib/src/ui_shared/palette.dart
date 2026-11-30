@@ -12,6 +12,7 @@ import '../core/constants.dart';
 import '../core/ledger.dart';
 import 'theme_controller.dart';
 import 'theme_models.dart';
+import 'app_icon.dart';
 
 /// The default emojis mapped for standard categories.
 const Map<String, String> _seededCategoryEmojis = <String, String>{
@@ -405,13 +406,11 @@ String categoryEmoji(String category, {String? explicitIcon}) {
 
 /// Resolves a Material vector icon for any category name or keyword match.
 ///
-/// Supports both [AppIconPack.outlined] and [AppIconPack.filled].
-IconData categoryVectorIcon(String category, {bool filled = false}) {
+/// Used by [AppIconPack.outlined].
+HugeIconData categoryVectorIcon(String category) {
   final String key = category.trim().toLowerCase();
   if (key == 'income' || key == 'salary' || key == 'credit') {
-    return filled
-        ? Icons.account_balance_wallet
-        : Icons.account_balance_wallet_outlined;
+    return HugeIcons.strokeRoundedWallet01;
   }
   if (key.contains('loan') ||
       key.contains('emi') ||
@@ -422,14 +421,14 @@ IconData categoryVectorIcon(String category, {bool filled = false}) {
       key.contains('credit card bill') ||
       key.contains('repay') ||
       key == 'loans') {
-    return filled ? Icons.account_balance : Icons.account_balance_outlined;
+    return HugeIcons.strokeRoundedBank;
   }
   if (key.contains('savings') ||
       key.contains('saving') ||
       key.contains('deposit') ||
       key.contains('emergency fund') ||
       key.contains('piggy')) {
-    return filled ? Icons.savings : Icons.savings_outlined;
+    return HugeIcons.strokeRoundedSavings;
   }
   if (key.contains('papa') ||
       key.contains('dad') ||
@@ -440,7 +439,7 @@ IconData categoryVectorIcon(String category, {bool filled = false}) {
       key.contains('parent') ||
       key.contains('amma') ||
       key.contains('appa')) {
-    return filled ? Icons.person : Icons.person_outline;
+    return HugeIcons.strokeRoundedUser;
   }
   if (key.contains('cosmetic') ||
       key.contains('makeup') ||
@@ -448,7 +447,7 @@ IconData categoryVectorIcon(String category, {bool filled = false}) {
       key.contains('perfume') ||
       key.contains('lotion') ||
       key.contains('cream')) {
-    return filled ? Icons.face : Icons.face_outlined;
+    return HugeIcons.strokeRoundedHappy;
   }
   if (key.contains('milk') ||
       key.contains('dairy') ||
@@ -457,7 +456,7 @@ IconData categoryVectorIcon(String category, {bool filled = false}) {
       key.contains('butter') ||
       key.contains('paneer') ||
       key.contains('ghee')) {
-    return filled ? Icons.local_drink : Icons.local_drink_outlined;
+    return HugeIcons.strokeRoundedDrink;
   }
   if (key.contains('non veg') ||
       key.contains('non-veg') ||
@@ -482,9 +481,9 @@ IconData categoryVectorIcon(String category, {bool filled = false}) {
         key.contains('salmon') ||
         key.contains('tuna') ||
         key.contains('crab')) {
-      return filled ? Icons.set_meal : Icons.set_meal_outlined;
+      return HugeIcons.strokeRoundedFish;
     }
-    return filled ? Icons.kebab_dining : Icons.kebab_dining_outlined;
+    return HugeIcons.strokeRoundedSteak;
   }
   if (key.contains('veg') ||
       key.contains('veeg') ||
@@ -494,14 +493,14 @@ IconData categoryVectorIcon(String category, {bool filled = false}) {
       key.contains('greens') ||
       key.contains('apple') ||
       key.contains('banana')) {
-    return filled ? Icons.eco : Icons.eco_outlined;
+    return HugeIcons.strokeRoundedLeaf01;
   }
   if (key.contains('egg') ||
       key.contains('omelet') ||
       key.contains('omlet') ||
       key.contains('anda') ||
       key == 'eggs') {
-    return filled ? Icons.egg : Icons.egg_outlined;
+    return HugeIcons.strokeRoundedEgg;
   }
   if (key.contains('coffee') ||
       key == 'tea' ||
@@ -510,7 +509,7 @@ IconData categoryVectorIcon(String category, {bool filled = false}) {
       key.contains('chai') ||
       key.contains('cafe') ||
       key.contains('starbucks')) {
-    return filled ? Icons.local_cafe : Icons.local_cafe_outlined;
+    return HugeIcons.strokeRoundedCoffee02;
   }
   if (key.contains('snack') ||
       key.contains('bakery') ||
@@ -520,7 +519,7 @@ IconData categoryVectorIcon(String category, {bool filled = false}) {
       key.contains('namkeen') ||
       key.contains('popcorn') ||
       key.contains('sandwich')) {
-    return filled ? Icons.fastfood : Icons.fastfood_outlined;
+    return HugeIcons.strokeRoundedHamburger01;
   }
   if (key.contains('food') ||
       key.contains('pizza') ||
@@ -529,7 +528,7 @@ IconData categoryVectorIcon(String category, {bool filled = false}) {
       key.contains('restau') ||
       key.contains('swiggy') ||
       key.contains('zomato')) {
-    return filled ? Icons.restaurant : Icons.restaurant_outlined;
+    return HugeIcons.strokeRoundedRestaurant01;
   }
   if (key.contains('beer') ||
       key.contains('wine') ||
@@ -537,7 +536,7 @@ IconData categoryVectorIcon(String category, {bool filled = false}) {
       key.contains('pub') ||
       key.contains('drink') ||
       key.contains('alcohol')) {
-    return filled ? Icons.sports_bar : Icons.sports_bar_outlined;
+    return HugeIcons.strokeRoundedBeer;
   }
   if (key.contains('grocery') ||
       key.contains('groceries') ||
@@ -545,9 +544,7 @@ IconData categoryVectorIcon(String category, {bool filled = false}) {
       key.contains('blinkit') ||
       key.contains('instamart') ||
       key.contains('supermarket')) {
-    return filled
-        ? Icons.local_grocery_store
-        : Icons.local_grocery_store_outlined;
+    return HugeIcons.strokeRoundedShoppingCart01;
   }
   if (key.contains('rent') ||
       key.contains('house') ||
@@ -555,13 +552,13 @@ IconData categoryVectorIcon(String category, {bool filled = false}) {
       key.contains('flat') ||
       key.contains('apartment') ||
       key.contains('maint')) {
-    return filled ? Icons.home : Icons.home_outlined;
+    return HugeIcons.strokeRoundedHome01;
   }
   if (key.contains('pet') ||
       key.contains('dog') ||
       key.contains('cat') ||
       key.contains('vet')) {
-    return filled ? Icons.pets : Icons.pets_outlined;
+    return HugeIcons.strokeRoundedPawPrint;
   }
   if (key.contains('transport') ||
       key.contains('commute') ||
@@ -574,7 +571,7 @@ IconData categoryVectorIcon(String category, {bool filled = false}) {
       key.contains('vehicle') ||
       key.contains('drive') ||
       key.contains('car')) {
-    return filled ? Icons.directions_car : Icons.directions_car_outlined;
+    return HugeIcons.strokeRoundedCar01;
   }
   if (key.contains('gym') ||
       key.contains('fitness') ||
@@ -582,14 +579,14 @@ IconData categoryVectorIcon(String category, {bool filled = false}) {
       key.contains('sports') ||
       key == 'sport' ||
       key.contains('yoga')) {
-    return filled ? Icons.fitness_center : Icons.fitness_center_outlined;
+    return HugeIcons.strokeRoundedDumbbell01;
   }
   if (key.contains('fuel') ||
       key.contains('petrol') ||
       key.contains('diesel') ||
       key.contains('cng') ||
       key.contains('gas')) {
-    return filled ? Icons.local_gas_station : Icons.local_gas_station_outlined;
+    return HugeIcons.strokeRoundedPetrolPump;
   }
   if (key.contains('salary') ||
       key.contains('income') ||
@@ -599,9 +596,7 @@ IconData categoryVectorIcon(String category, {bool filled = false}) {
       key.contains('revenue') ||
       key.contains('money') ||
       key.contains('cash')) {
-    return filled
-        ? Icons.account_balance_wallet
-        : Icons.account_balance_wallet_outlined;
+    return HugeIcons.strokeRoundedWallet01;
   }
   if (key.contains('flight') ||
       key.contains('airline') ||
@@ -612,7 +607,7 @@ IconData categoryVectorIcon(String category, {bool filled = false}) {
       key.contains('hotel') ||
       key.contains('vacation') ||
       key.contains('tour')) {
-    return filled ? Icons.flight : Icons.flight_outlined;
+    return HugeIcons.strokeRoundedAirplane01;
   }
   if (key.contains('movie') ||
       key.contains('cinema') ||
@@ -620,14 +615,14 @@ IconData categoryVectorIcon(String category, {bool filled = false}) {
       key.contains('show') ||
       key.contains('event') ||
       key == 'entertainment') {
-    return filled ? Icons.movie : Icons.movie_outlined;
+    return HugeIcons.strokeRoundedVideo01;
   }
   if (key.contains('game') ||
       key.contains('gaming') ||
       key.contains('steam') ||
       key.contains('playstation') ||
       key.contains('xbox')) {
-    return filled ? Icons.sports_esports : Icons.sports_esports_outlined;
+    return HugeIcons.strokeRoundedGameController01;
   }
   if (key.contains('netflix') ||
       key.contains('spotify') ||
@@ -635,7 +630,7 @@ IconData categoryVectorIcon(String category, {bool filled = false}) {
       key.contains('youtube') ||
       key.contains('subscrip') ||
       key.contains('ott')) {
-    return filled ? Icons.tv : Icons.tv_outlined;
+    return HugeIcons.strokeRoundedTv01;
   }
   if (key.contains('book') ||
       key.contains('education') ||
@@ -643,7 +638,7 @@ IconData categoryVectorIcon(String category, {bool filled = false}) {
       key.contains('college') ||
       key.contains('school') ||
       key.contains('tuition')) {
-    return filled ? Icons.school : Icons.school_outlined;
+    return HugeIcons.strokeRoundedSchool;
   }
   if (key.contains('health') ||
       key.contains('med') ||
@@ -651,7 +646,7 @@ IconData categoryVectorIcon(String category, {bool filled = false}) {
       key.contains('hospital') ||
       key.contains('pharmacy') ||
       key.contains('clinic')) {
-    return filled ? Icons.medical_services : Icons.medical_services_outlined;
+    return HugeIcons.strokeRoundedMedicine02;
   }
   if (key.contains('salon') ||
       key.contains('barber') ||
@@ -659,7 +654,7 @@ IconData categoryVectorIcon(String category, {bool filled = false}) {
       key.contains('spa') ||
       key.contains('beauty') ||
       key.contains('groom')) {
-    return filled ? Icons.content_cut : Icons.content_cut_outlined;
+    return HugeIcons.strokeRoundedScissor01;
   }
   if (key.contains('cloth') ||
       key.contains('wear') ||
@@ -667,7 +662,7 @@ IconData categoryVectorIcon(String category, {bool filled = false}) {
       key.contains('shirt') ||
       key.contains('fashion') ||
       key.contains('myntra')) {
-    return filled ? Icons.checkroom : Icons.checkroom_outlined;
+    return HugeIcons.strokeRoundedTShirt;
   }
   if (key.contains('tech') ||
       key.contains('laptop') ||
@@ -675,7 +670,7 @@ IconData categoryVectorIcon(String category, {bool filled = false}) {
       key.contains('apple') ||
       key.contains('gadget') ||
       key.contains('electron')) {
-    return filled ? Icons.laptop : Icons.laptop_outlined;
+    return HugeIcons.strokeRoundedLaptop;
   }
   if (key.contains('phone') ||
       key.contains('mobile') ||
@@ -683,13 +678,13 @@ IconData categoryVectorIcon(String category, {bool filled = false}) {
       key.contains('wifi') ||
       key.contains('broadband') ||
       key.contains('internet')) {
-    return filled ? Icons.phone_android : Icons.phone_android_outlined;
+    return HugeIcons.strokeRoundedSmartPhone01;
   }
   if (key.contains('gift') ||
       key.contains('donat') ||
       key.contains('charity') ||
       key.contains('present')) {
-    return filled ? Icons.card_giftcard : Icons.card_giftcard_outlined;
+    return HugeIcons.strokeRoundedGift;
   }
   if (key.contains('invest') ||
       key.contains('stock') ||
@@ -697,13 +692,13 @@ IconData categoryVectorIcon(String category, {bool filled = false}) {
       key.contains('crypto') ||
       key.contains('gold') ||
       key.contains('share')) {
-    return filled ? Icons.trending_up : Icons.trending_up_outlined;
+    return HugeIcons.strokeRoundedChartIncrease;
   }
   if (key.contains('insur') ||
       key.contains('policy') ||
       key.contains('lic') ||
       key.contains('protect')) {
-    return filled ? Icons.shield : Icons.shield_outlined;
+    return HugeIcons.strokeRoundedShield01;
   }
   if (key.contains('bill') ||
       key.contains('utilit') ||
@@ -711,17 +706,17 @@ IconData categoryVectorIcon(String category, {bool filled = false}) {
       key.contains('power') ||
       key.contains('water') ||
       key == 'bills & utilities') {
-    return filled ? Icons.receipt_long : Icons.receipt_long_outlined;
+    return HugeIcons.strokeRoundedInvoice01;
   }
   if (key == 'uncategorized' || key == '❓') {
-    return filled ? Icons.help : Icons.help_outline;
+    return HugeIcons.strokeRoundedHelpCircle;
   }
 
-  return filled ? Icons.label : Icons.label_outline;
+  return HugeIcons.strokeRoundedTag01;
 }
 
-IconData categoryIcon(String category) =>
-    categoryVectorIcon(category, filled: false);
+HugeIconData categoryIcon(String category) =>
+    categoryVectorIcon(category);
 
 /// A responsive category badge that automatically renders an emoji or vector
 /// icon based on the active [AppIconPack] in [ThemeController].
@@ -735,7 +730,7 @@ class CategoryAvatar extends StatelessWidget {
     this.fontSize = 22,
     this.size = 44,
     this.iconSize = 22,
-    this.borderRadius = 12,
+    this.borderRadius = 14,
     this.iconPack,
     this.backgroundColor,
     this.borderColor,
@@ -758,25 +753,20 @@ class CategoryAvatar extends StatelessWidget {
     final theme = Theme.of(context);
     final pack = iconPack ?? ThemeController.instance.appIconPack;
     final catColor = categoryColor(category, theme.brightness, explicitColor: explicitColor);
-    final bg = backgroundColor ?? catColor.withValues(alpha: 0.16);
-    final border = borderColor ?? catColor.withValues(alpha: 0.35);
+    // A pastel tile with a strong icon of the same hue, and no outline.
+    final bg = backgroundColor ??
+        catColor.withValues(alpha: theme.brightness == Brightness.dark ? 0.22 : 0.16);
+    final border = borderColor ?? Colors.transparent;
 
     final Widget child = switch (pack) {
       AppIconPack.emojis => Text(
           isCredit ? '💰' : categoryEmoji(category, explicitIcon: explicitIcon),
           style: TextStyle(fontSize: fontSize),
         ),
-      AppIconPack.outlined => Icon(
+      AppIconPack.outlined => AppIcon(
           isCredit
-              ? Icons.account_balance_wallet_outlined
-              : categoryVectorIcon(category, filled: false),
-          color: catColor,
-          size: iconSize,
-        ),
-      AppIconPack.filled => Icon(
-          isCredit
-              ? Icons.account_balance_wallet
-              : categoryVectorIcon(category, filled: true),
+              ? HugeIcons.strokeRoundedWallet01
+              : categoryVectorIcon(category),
           color: catColor,
           size: iconSize,
         ),

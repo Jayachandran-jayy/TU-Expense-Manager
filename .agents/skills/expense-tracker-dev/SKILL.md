@@ -156,7 +156,7 @@ The project is structured as a multi-platform Flutter app and a Dart CLI server:
     - Cascades parsing through `SmsParser` -> `EmailParser` -> `LocalLlmService` (when on-device model is available).
     - Navigates directly to `AddTransactionScreen` pre-filled with extracted amount, merchant, direction, payment instrument, notes, and date for one-tap manual verification before saving.
   - **AI Quick Action Toolbar Sheet (`HomeShell._openAiToolsSheet`)**:
-    - Accessible directly via the Transaction Actions bottom sheet (`Icons.grid_view_rounded`) when AI is available.
+    - Accessible directly via the Transaction Actions bottom sheet (`HugeIcons.strokeRoundedGridView`) when AI is available.
     - Presents a clean modal bottom sheet with one-tap access to "Scan existing SMS" (launches review flow) and "Paste transaction" (opens unified paste modal).
   - **On-Device RAG Prompt Augmentation (`LocalRagRetriever`, `lib/src/core/rag_exemplars.dart`)**:
     - **100% Offline Code-Baked Knowledge Bank**: Zero cloud database queries. Curated bank exemplars (`RagExemplars.curated`) are baked directly into compiled Dart code and shipped with app updates, ensuring 0ms retrieval latency and complete offline privacy.
@@ -224,7 +224,7 @@ When filters change:
 ## 4. UI Patterns, Multi-Theme System, Category Emojis & Cards
 
 - **Consolidated Transaction Actions Sheet (`HomeShell._openTransactionActionsSheet`)**:
-  - Replaces crowded individual app bar icon buttons on the Transactions page with a single `Icons.grid_view_rounded` ("Actions") button.
+  - Replaces crowded individual app bar icon buttons on the Transactions page with a single `HugeIcons.strokeRoundedGridView` ("Actions") button.
   - Opening the modal bottom sheet displays: "Check for new SMS" (with active progress spinner if scanning), "Unadded SMS" (with unread count badge), "Email transactions", "Import bank statement", "AI tools" (when on-device model is available), "Paste transaction", "Deleted transactions", and "Rescan all messages".
   - Frees the top app bar width entirely so the "Transactions" title is never cut off or truncated.
 - **Theme Mode Dropdown Selector (`SettingsScreen`)**:
@@ -234,13 +234,17 @@ When filters change:
   - **Smart Automatic Keyword Matching & Legacy Fallback Upgrade (`suggestCategoryEmoji`, `categoryEmoji`, `categoryVectorIcon`)**: Automatically suggests contextual emojis and vector icons when typing category names (e.g. coffee/cafe -> ☕, loans/emi/debt -> 🏦, egg/anda/omelet -> 🥚, non-veg/chicken/biryani -> 🍗, meat/mutton -> 🥩, fish/seafood -> 🐟, papa/family/dad -> 👨, savings/deposit -> 💰, cosmetics/makeup -> 💄, milk/dairy -> 🥛, snacks/bakery -> 🍿, veggies/fruits/salad -> 🥗, rent/house -> 🏠, gym/fitness -> 🏋️, cab/uber -> 🚕, pet/dog -> 🐾, gaming/steam -> 🎮, books/college -> 📚, salon/hair -> ✂️, bills -> 💡, crypto/stocks -> 📈, etc.). `categoryEmoji()` automatically upgrades legacy fallback records (`icon == '🏷️'` or empty) to contextual emojis.
   - **Interactive Category Editor Sheet (`_CategoryEditorSheet`)**: Features a live squircle emoji avatar preview, real-time auto-suggestion based on input text, a curated quick-pick emoji selector grid (`kCuratedCategoryEmojis`), custom emoji text input, and full edit/rename support.
   - **End-to-End Category Icon Propagation (Mobile, Web & Shared UI)**: User-customized category icons saved in SQLite `categories.icon` are exported into JSON backup snapshots (`BackupData.categories`) and parsed by `SnapshotStore.fromBackup`. All shared and web views (`WebTransactionsView` category pills, `_FacetMenu` options, `_TransactionsSummary` breakdown chips, `_DashboardTabState` charts/ranked bars/table bodies, and `MerchantDefaultsScreen`) propagate `explicitIcon` to `CategoryAvatar` so custom category icons reflect consistently everywhere across both platforms.
-  - **App Icon Packs (`AppIconPack`)**: Supports 3 distinct visual styles: `AppIconPack.emojis` (vibrant emoji avatars), `AppIconPack.outlined` (clean monochrome outline vector icons mapped via `categoryVectorIcon`), and `AppIconPack.filled` (modern solid filled vector icons). Configurable via `ThemeController.setIconPack()` and accessible in both Mobile Settings and the Web Appearance popup menu.
+  - **App Icon Packs (`AppIconPack`)**: Two styles: `AppIconPack.emojis` (vibrant emoji avatars) and `AppIconPack.outlined` (Hugeicons outline icons mapped via `categoryVectorIcon`). The old `filled` pack drew the same icons and was removed; a saved `filled` parses to `outlined`. With nothing saved, `ThemePrefs.iconPack()` picks `outlined` on a fresh install (no prefs at all) and `emojis` on an upgraded one (other prefs present), since only emojis shows custom category emojis, and saves the choice. Configurable via `ThemeController.setIconPack()` and accessible in both Mobile Settings and the Web Appearance popup menu.
+- **Design Language (`lib/src/ui_shared/theme.dart`, `app_icon.dart`, `dashed_box.dart`)**:
+  - **Type & colour**: bundled Outfit font (`kFontFamily`, OFL in `assets/fonts/`), neutral light/dark/OLED palettes, default accent `#456BD6`, and an `AppColors` theme extension (`expense`, hero gradient) read through `appColors(theme)` / `expenseColor(theme)`. Radii live in `AppRadius` (tile 14, field 20, card 24, sheet 32).
+  - **Icons**: every icon is a Hugeicons stroke-rounded glyph drawn by `AppIcon` (Icon-like: size and colour from `IconTheme`, silent to screen readers unless given `semanticLabel`). Theme-sized icons are capped at `kMaxThemedIconSize` (20) so input and app-bar slots don't blow them up; an explicit `size` always wins. Tests find icons with `findAppIcon` (`test/support/icon_finders.dart`).
+  - **Surfaces**: the dashboard headline is a slate gradient hero card; empty states use `DashedBox`.
 - **Modern Fintech Rounded Transaction Cards (`lib/src/ui_shared/transactions_tab.dart`)**:
-  - **Copilot / Revolut Inspired Card Design**: 16px corner radius (`BorderRadius.circular(16)`), subtle outline border with elevation 0.
-  - **Tinted Squircle Badges**: 44x44 tinted squircle avatar (`BorderRadius.circular(12)`) featuring a 15% alpha background tint of the category chart hue and 30% alpha outline border, enclosing a bold 22px category emoji (or `💰` for credits).
+  - **Card Design**: borderless 20px cards (`AppRadius.field`), elevation 0; a selected row gets a primary outline. Expense amounts use `expenseColor(theme)`.
+  - **Tinted Squircle Badges**: 48x48 borderless pastel tile (`BorderRadius.circular(14)`, 16% alpha tint of the category hue, 22% in dark), holding the emoji or outline icon (wallet for credits).
   - **Clear Typography & Directional Color**: Bold merchant titles, subtext for account & date metadata, 8px rounded category badge with border, and right-aligned bold amounts with explicit `+` (accent green) for credits and `-` for debits.
 - **Multi-Theme & Pitch Black OLED Architecture (`lib/src/ui_shared/theme.dart`, `theme_models.dart`, `theme_controller.dart`)**:
-  - **Two-Tier Customization**: Base mode (`AppThemeMode`: `system`, `light`, `dark`, `oled`) + Accent color palette (`AppAccentColor`: `blue`, `red`, `green`, `purple`, `orange`, `pink`, `cyan`, `amber`) + Icon Pack (`AppIconPack`: `emojis`, `outlined`, `filled`).
+  - **Two-Tier Customization**: Base mode (`AppThemeMode`: `system`, `light`, `dark`, `oled`) + Accent color palette (`AppAccentColor`: `blue`, `red`, `green`, `purple`, `orange`, `pink`, `cyan`, `amber`) + Icon Pack (`AppIconPack`: `emojis`, `outlined`).
   - **Pitch Black OLED Mode**: Pure `#000000` pitch black scaffold, app bar, and bottom navigation bar backgrounds paired with `#121418` deep obsidian card and dialog containers, providing true black pixel shut-off for OLED displays while preserving structural visual hierarchy.
   - **State Management & Persistence**: `ThemeController` (singleton `ChangeNotifier`) automatically persists preferences via `ThemePrefs` (`theme.mode`, `theme.accent`, `theme.icon_pack`) and seamlessly synchronizes active theme across both Mobile (`TuExpenseTrackerApp`) and Web (`WebApp`, `WebShell`).
   - **Web Theme Menu & Branded Header (`WebShell._themeMenu`, `WebShell.appBar`)**: Features a branded app logo badge next to the title in the top app bar, alongside a dropdown menu providing instant switching for Theme Mode, Accent Color, and Icon Pack.
@@ -290,7 +294,7 @@ SQLite database runs on version 15 (`kSchemaVersion = 15`):
 
 ## 5.1 Category Budgets & 3-Month Spend Overview Subsystem (`BudgetsTab`, `deriveBudgetReport`)
 
-- **4-Tab Shell Architecture**: Mobile `HomeShell` features a dedicated 4th bottom navigation tab (`HomeTab.budgets`), matched on web by `_Tab.budgets` in `WebShell`.
+- **4-Tab Shell Architecture**: Mobile `HomeShell` features a dedicated 4th bottom navigation tab (`HomeTab.budgets`), matched on web by `_Tab.budgets` in `WebShell`. The mobile bar is `ShellNavBar` (`lib/src/mobile/widgets/shell_nav_bar.dart`): a floating pill of icon-only tabs (label as tooltip and semantics, a short bar under the selected one) plus a separate round add button on the right that opens `AddTransactionScreen` from any tab; `HomeShell` passes `onAdd: null` while rows are selected, which hides it.
 - **Top Month Navigator**: Allows navigating backward/forward through months (`targetMonth.plus(-1)` / `targetMonth.plus(1)`) or snapping back to current month with `< Month Year >`.
 - **Overall Aggregate Summary**: Derives total budget from the sum of active category budgets, tracking total spend, remaining balances, and progress bars.
 - **Dynamic Status Indication**: Categories dynamically reflect:
@@ -353,7 +357,7 @@ docker run -d \
 - Commit with a plain message in the repo's own style (`feat(scope): summary`), signed by the git user only.
 
 ### Sponsorship & Funding Configuration
-- Repository sponsorship is managed via `.github/FUNDING.yml` (`github: [Jayachandran-jayy]`), enabling the native GitHub Sponsor button on the repository and profile.
+- Repository sponsorship is managed via `.github/FUNDING.yml` (`github: [Jayachandran-jayy, joshwambere]`), enabling the native GitHub Sponsor button on the repository and profile.
 
 
 ### Testing & Static Analysis

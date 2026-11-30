@@ -7,6 +7,7 @@ import '../../core/parser.dart';
 import '../services/email_service.dart';
 import '../services/local_llm_service.dart';
 import 'add_transaction_screen.dart';
+import '../../ui_shared/app_icon.dart';
 
 /// Screen for managing email transactions: paste raw email text or fetch from Gmail IMAP,
 /// preview parsed transaction data, and verify before saving to the ledger.
@@ -152,7 +153,7 @@ class _EmailTransactionsScreenState extends State<EmailTransactionsScreen> {
         builder: (ctx, setDialogState) => AlertDialog(
           title: const Row(
             children: <Widget>[
-              Icon(Icons.mail_outline),
+              AppIcon(HugeIcons.strokeRoundedMail01),
               SizedBox(width: 8),
               Text('Connect Gmail'),
             ],
@@ -174,7 +175,7 @@ class _EmailTransactionsScreenState extends State<EmailTransactionsScreen> {
                     labelText: 'Gmail Address',
                     hintText: 'e.g. user@gmail.com',
                     border: OutlineInputBorder(),
-                    prefixIcon: Icon(Icons.email_outlined),
+                    prefixIcon: AppIcon(HugeIcons.strokeRoundedMail01),
                   ),
                 ),
                 const SizedBox(height: 12),
@@ -185,10 +186,10 @@ class _EmailTransactionsScreenState extends State<EmailTransactionsScreen> {
                     labelText: 'App Password',
                     hintText: '16-character password',
                     border: const OutlineInputBorder(),
-                    prefixIcon: const Icon(Icons.lock_outline),
+                    prefixIcon: const AppIcon(HugeIcons.strokeRoundedSquareLock02),
                     suffixIcon: IconButton(
-                      icon: Icon(
-                        obscurePass ? Icons.visibility : Icons.visibility_off,
+                      icon: AppIcon(
+                        obscurePass ? HugeIcons.strokeRoundedView : HugeIcons.strokeRoundedViewOff,
                       ),
                       onPressed: () => setDialogState(() => obscurePass = !obscurePass),
                     ),
@@ -288,7 +289,7 @@ class _EmailTransactionsScreenState extends State<EmailTransactionsScreen> {
                       style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                     ),
                     FilledButton.tonalIcon(
-                      icon: const Icon(Icons.add, size: 16),
+                      icon: const AppIcon(HugeIcons.strokeRoundedAdd01, size: 16),
                       label: const Text('Add Account', style: TextStyle(fontSize: 12)),
                       onPressed: () {
                         Navigator.pop(sheetCtx);
@@ -309,8 +310,8 @@ class _EmailTransactionsScreenState extends State<EmailTransactionsScreen> {
                     final isActive =
                         acc.email.toLowerCase() == _connectedEmail?.toLowerCase();
                     return ListTile(
-                      leading: Icon(
-                        isActive ? Icons.check_circle : Icons.mail_outline,
+                      leading: AppIcon(
+                        isActive ? HugeIcons.strokeRoundedCheckmarkCircle02 : HugeIcons.strokeRoundedMail01,
                         color: isActive
                             ? Colors.green
                             : Theme.of(context).colorScheme.onSurfaceVariant,
@@ -329,7 +330,7 @@ class _EmailTransactionsScreenState extends State<EmailTransactionsScreen> {
                             )
                           : null,
                       trailing: IconButton(
-                        icon: const Icon(Icons.delete_outline, size: 20),
+                        icon: const AppIcon(HugeIcons.strokeRoundedDelete02, size: 20),
                         tooltip: 'Remove account',
                         onPressed: () =>
                             _confirmRemoveAccount(sheetCtx, acc.email),
@@ -627,7 +628,7 @@ class _EmailTransactionsScreenState extends State<EmailTransactionsScreen> {
         actions: <Widget>[
           if (_isConfigured)
             IconButton(
-              icon: const Icon(Icons.refresh),
+              icon: const AppIcon(HugeIcons.strokeRoundedRefresh),
               tooltip: 'Refresh emails',
               onPressed: _loading ? null : _fetchEmails,
             ),
@@ -649,10 +650,10 @@ class _EmailTransactionsScreenState extends State<EmailTransactionsScreen> {
                     side: BorderSide(color: colorScheme.outlineVariant),
                   ),
                   child: ListTile(
-                    leading: Icon(Icons.content_paste_outlined, color: colorScheme.primary),
+                    leading: AppIcon(HugeIcons.strokeRoundedClipboardPaste, color: colorScheme.primary),
                     title: const Text('Paste Email Text', style: TextStyle(fontWeight: FontWeight.w600)),
                     subtitle: const Text('Copy & paste directly from your email app without connecting Gmail'),
-                    trailing: const Icon(Icons.arrow_forward_ios, size: 14),
+                    trailing: const AppIcon(HugeIcons.strokeRoundedArrowRight01, size: 14),
                     onTap: _pasteEmailDialog,
                   ),
                 ),
@@ -685,8 +686,8 @@ class _EmailTransactionsScreenState extends State<EmailTransactionsScreen> {
                                 : colorScheme.surfaceContainerHighest,
                             borderRadius: BorderRadius.circular(8),
                           ),
-                          child: Icon(
-                            Icons.mail_outline,
+                          child: AppIcon(
+                            HugeIcons.strokeRoundedMail01,
                             color: _isConfigured ? Colors.green : colorScheme.onSurfaceVariant,
                             size: 20,
                           ),
@@ -713,7 +714,7 @@ class _EmailTransactionsScreenState extends State<EmailTransactionsScreen> {
                                           overflow: TextOverflow.ellipsis,
                                         ),
                                       ),
-                                      const Icon(Icons.arrow_drop_down, size: 18),
+                                      const AppIcon(HugeIcons.strokeRoundedArrowDown01, size: 18),
                                     ],
                                   ),
                                 )
@@ -742,7 +743,7 @@ class _EmailTransactionsScreenState extends State<EmailTransactionsScreen> {
                         if (_isConfigured) ...<Widget>[
                           if (_accounts.length > 1)
                             IconButton(
-                              icon: const Icon(Icons.switch_account_outlined, size: 20),
+                              icon: const AppIcon(HugeIcons.strokeRoundedUserSwitch, size: 20),
                               tooltip: 'Switch account',
                               onPressed: _showAccountSwitcherSheet,
                             ),
@@ -802,10 +803,10 @@ class _EmailTransactionsScreenState extends State<EmailTransactionsScreen> {
                 controller: _searchController,
                 decoration: InputDecoration(
                   hintText: 'Search subjects, merchants, or senders...',
-                  prefixIcon: const Icon(Icons.search, size: 20),
+                  prefixIcon: const AppIcon(HugeIcons.strokeRoundedSearch01, size: 20),
                   suffixIcon: _searchQuery.isNotEmpty
                       ? IconButton(
-                          icon: const Icon(Icons.clear, size: 18),
+                          icon: const AppIcon(HugeIcons.strokeRoundedCancel01, size: 18),
                           onPressed: () {
                             _searchController.clear();
                             setState(() => _searchQuery = '');
@@ -853,7 +854,7 @@ class _EmailTransactionsScreenState extends State<EmailTransactionsScreen> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: <Widget>[
-              const Icon(Icons.error_outline, size: 44, color: Colors.redAccent),
+              const AppIcon(HugeIcons.strokeRoundedAlertCircle, size: 44, color: Colors.redAccent),
               const SizedBox(height: 12),
               Text(
                 'Could not load emails',
@@ -868,7 +869,7 @@ class _EmailTransactionsScreenState extends State<EmailTransactionsScreen> {
               const SizedBox(height: 16),
               FilledButton.icon(
                 onPressed: _fetchEmails,
-                icon: const Icon(Icons.refresh, size: 18),
+                icon: const AppIcon(HugeIcons.strokeRoundedRefresh, size: 18),
                 label: const Text('Try Again'),
               ),
             ],
@@ -884,7 +885,7 @@ class _EmailTransactionsScreenState extends State<EmailTransactionsScreen> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: <Widget>[
-              Icon(Icons.mark_email_unread_outlined, size: 54, color: colorScheme.primary.withValues(alpha: 0.6)),
+              AppIcon(HugeIcons.strokeRoundedMailOpen01, size: 54, color: colorScheme.primary.withValues(alpha: 0.6)),
               const SizedBox(height: 16),
               const Text(
                 'Connect your Gmail or Paste Email Text',
@@ -910,7 +911,7 @@ class _EmailTransactionsScreenState extends State<EmailTransactionsScreen> {
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: <Widget>[
-              Icon(Icons.inbox_outlined, size: 48, color: colorScheme.onSurfaceVariant),
+              AppIcon(HugeIcons.strokeRoundedInbox, size: 48, color: colorScheme.onSurfaceVariant),
               const SizedBox(height: 12),
               const Text(
                 'No bank transaction emails found',
@@ -982,14 +983,14 @@ class _EmailTransactionsScreenState extends State<EmailTransactionsScreen> {
                           child: const Row(
                             mainAxisSize: MainAxisSize.min,
                             children: <Widget>[
-                              Icon(Icons.check_circle, size: 12, color: Colors.green),
+                              AppIcon(HugeIcons.strokeRoundedCheckmarkCircle02, size: 12, color: Colors.green),
                               SizedBox(width: 4),
                               Text('Added', style: TextStyle(fontSize: 10, color: Colors.green, fontWeight: FontWeight.bold)),
                             ],
                           ),
                         ),
                       IconButton(
-                        icon: const Icon(Icons.close, size: 16),
+                        icon: const AppIcon(HugeIcons.strokeRoundedCancel01, size: 16),
                         tooltip: 'Dismiss email',
                         padding: EdgeInsets.zero,
                         constraints: const BoxConstraints(),
@@ -1016,8 +1017,8 @@ class _EmailTransactionsScreenState extends State<EmailTransactionsScreen> {
                       ),
                       child: Row(
                         children: <Widget>[
-                          Icon(
-                            parsed.isCredit ? Icons.arrow_downward : Icons.arrow_upward,
+                          AppIcon(
+                            parsed.isCredit ? HugeIcons.strokeRoundedArrowDown02 : HugeIcons.strokeRoundedArrowUp02,
                             size: 14,
                             color: parsed.isCredit ? Colors.green : colorScheme.error,
                           ),

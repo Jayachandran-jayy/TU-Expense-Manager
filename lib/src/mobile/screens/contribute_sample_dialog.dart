@@ -15,6 +15,7 @@ import '../../core/ledger_prefs.dart';
 import '../../core/pii_sanitizer.dart';
 import '../services/contribution_uploader.dart';
 import '../services/github_contribution_helper.dart';
+import '../../ui_shared/app_icon.dart';
 
 class ContributeSampleDialog extends StatefulWidget {
   const ContributeSampleDialog({
@@ -313,7 +314,7 @@ class _ContributeSampleDialogState extends State<ContributeSampleDialog> {
                     color: colorScheme.primary.withAlpha(30),
                     shape: BoxShape.circle,
                   ),
-                  child: Icon(Icons.volunteer_activism_rounded, color: colorScheme.primary, size: 24),
+                  child: AppIcon(HugeIcons.strokeRoundedHandHeart, color: colorScheme.primary, size: 24),
                 ),
                 const SizedBox(width: 14),
                 Expanded(
@@ -348,7 +349,7 @@ class _ContributeSampleDialogState extends State<ContributeSampleDialog> {
                 children: [
                   Row(
                     children: [
-                      Icon(Icons.shield_outlined, size: 16, color: colorScheme.primary),
+                      AppIcon(HugeIcons.strokeRoundedShield01, size: 16, color: colorScheme.primary),
                       const SizedBox(width: 6),
                       Text(
                         'Simple 3-Step Contribution Guide',
@@ -373,7 +374,7 @@ class _ContributeSampleDialogState extends State<ContributeSampleDialog> {
                       padding: const EdgeInsets.symmetric(vertical: 4),
                       child: Row(
                         children: [
-                          Icon(Icons.open_in_new_rounded, size: 14, color: colorScheme.primary),
+                          AppIcon(HugeIcons.strokeRoundedLinkSquare02, size: 14, color: colorScheme.primary),
                           const SizedBox(width: 6),
                           Expanded(
                             child: Text(
@@ -443,7 +444,7 @@ class _ContributeSampleDialogState extends State<ContributeSampleDialog> {
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Icon(Icons.info_outline, size: 18, color: Colors.amber),
+                    const AppIcon(HugeIcons.strokeRoundedInformationCircle, size: 18, color: Colors.amber),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
@@ -524,7 +525,7 @@ class _ContributeSampleDialogState extends State<ContributeSampleDialog> {
             FilledButton.icon(
               icon: _sending
                   ? const SizedBox(width: 18, height: 18, child: CircularProgressIndicator(strokeWidth: 2))
-                  : const Icon(Icons.send_rounded),
+                  : const AppIcon(HugeIcons.strokeRoundedSent),
               label: Text(_optedIn ? 'Send anonymously' : 'Sharing is off in Settings'),
               style: FilledButton.styleFrom(
                 padding: const EdgeInsets.symmetric(vertical: 14),
@@ -540,7 +541,7 @@ class _ContributeSampleDialogState extends State<ContributeSampleDialog> {
             ),
             const SizedBox(height: 8),
             OutlinedButton.icon(
-              icon: const Icon(Icons.open_in_browser_rounded, size: 18),
+              icon: const AppIcon(HugeIcons.strokeRoundedGlobe02, size: 18),
               label: const Text('Post on GitHub (public, replies possible)'),
               style: OutlinedButton.styleFrom(
                 padding: const EdgeInsets.symmetric(vertical: 12),
@@ -550,7 +551,7 @@ class _ContributeSampleDialogState extends State<ContributeSampleDialog> {
             ),
             const SizedBox(height: 10),
             OutlinedButton.icon(
-              icon: const Icon(Icons.copy_rounded, size: 18),
+              icon: const AppIcon(HugeIcons.strokeRoundedCopy01, size: 18),
               label: const Text('Copy Sanitized JSON'),
               style: OutlinedButton.styleFrom(
                 padding: const EdgeInsets.symmetric(vertical: 12),

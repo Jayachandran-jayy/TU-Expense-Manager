@@ -30,6 +30,7 @@ library;
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+import '../../ui_shared/app_icon.dart';
 
 // ---------------------------------------------------------------------------
 // Controller
@@ -327,7 +328,7 @@ class _UndoToastCardState extends State<_UndoToastCard>
                       // X close button
                       IconButton(
                         onPressed: _dismiss,
-                        icon: Icon(Icons.close, color: fgColor, size: 18),
+                        icon: AppIcon(HugeIcons.strokeRoundedCancel01, color: fgColor, size: 18),
                         padding: const EdgeInsets.all(6),
                         constraints: const BoxConstraints(),
                         tooltip: 'Dismiss',

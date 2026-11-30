@@ -41,6 +41,7 @@ import 'merchant_defaults_screen.dart';
 import 'merge_names_screen.dart';
 import 'scan_review_screen.dart';
 import 'update_dialog.dart';
+import '../../ui_shared/app_icon.dart';
 
 /// The second destination. A body only — the shell it sits in supplies the
 /// Scaffold and the app bar, so there is no second one of either here.
@@ -686,10 +687,10 @@ class _SettingsScreenState extends State<SettingsScreen> {
               // The tick marks the current choice without a radio group, which
               // in a dialog that closes on the first tap would only ever be
               // seen mid-dismissal.
-              leading: Icon(
+              leading: AppIcon(
                 minutes == _autoMinutes
-                    ? Icons.radio_button_checked
-                    : Icons.radio_button_unchecked,
+                    ? HugeIcons.strokeRoundedRadioButton
+                    : HugeIcons.strokeRoundedCircle,
               ),
               title: Text(describeSyncInterval(minutes)),
               onTap: () => Navigator.of(dialogContext).pop(minutes),
@@ -908,12 +909,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
             children: <Widget>[
               SettingsHeader('Support & Feedback'),
               ListTile(
-                leading: const Icon(Icons.bug_report_outlined),
+                leading: const AppIcon(HugeIcons.strokeRoundedBug01),
                 title: const Text('Report a bug'),
                 subtitle: const Text(
                   'Found an issue? Send diagnostics and submit a bug report on GitHub.',
                 ),
-                trailing: const Icon(Icons.chevron_right),
+                trailing: const AppIcon(HugeIcons.strokeRoundedArrowRight01),
                 onTap: () => ReportBugDialog.show(
                   context,
                   appVersion: _version,
@@ -955,7 +956,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                             return AppThemeMode.values.map((AppThemeMode mode) {
                               return Row(
                                 children: <Widget>[
-                                  Icon(mode.icon, size: 20),
+                                  AppIcon(mode.icon, size: 20),
                                   const SizedBox(width: 12),
                                   Text(mode.label),
                                 ],
@@ -969,7 +970,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                               value: mode,
                               child: Row(
                                 children: <Widget>[
-                                  Icon(
+                                  AppIcon(
                                     mode.icon,
                                     size: 20,
                                     color: isSelected
@@ -988,8 +989,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                   ),
                                   const Spacer(),
                                   if (isSelected)
-                                    Icon(
-                                      Icons.check,
+                                    AppIcon(
+                                      HugeIcons.strokeRoundedTick02,
                                       size: 18,
                                       color: theme.colorScheme.primary,
                                     ),
@@ -1059,8 +1060,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                                       : null,
                                 ),
                                 child: isSelected
-                                    ? const Icon(
-                                        Icons.check,
+                                    ? const AppIcon(
+                                        HugeIcons.strokeRoundedTick02,
                                         color: Colors.white,
                                         size: 22,
                                       )
@@ -1086,18 +1087,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         segments: const <ButtonSegment<AppIconPack>>[
                           ButtonSegment<AppIconPack>(
                             value: AppIconPack.emojis,
-                            icon: Icon(Icons.emoji_emotions_outlined),
+                            icon: AppIcon(HugeIcons.strokeRoundedSmile),
                             label: Text('Emojis'),
                           ),
                           ButtonSegment<AppIconPack>(
                             value: AppIconPack.outlined,
-                            icon: Icon(Icons.category_outlined),
+                            icon: AppIcon(HugeIcons.strokeRoundedDashboardSquare01),
                             label: Text('Outlined'),
-                          ),
-                          ButtonSegment<AppIconPack>(
-                            value: AppIconPack.filled,
-                            icon: Icon(Icons.category),
-                            label: Text('Filled'),
                           ),
                         ],
                         selected: <AppIconPack>{
@@ -1187,17 +1183,17 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       FilledButton.tonalIcon(
-                        icon: const Icon(Icons.document_scanner, size: 18),
+                        icon: const AppIcon(HugeIcons.strokeRoundedDocumentValidation, size: 18),
                         label: const Text('Scan existing SMS'),
                         onPressed: _scanExistingSmsForReview,
                       ),
                       OutlinedButton.icon(
-                        icon: const Icon(Icons.content_paste, size: 18),
+                        icon: const AppIcon(HugeIcons.strokeRoundedClipboardPaste, size: 18),
                         label: const Text('Paste transaction'),
                         onPressed: _openPasteTransaction,
                       ),
                       ActionChip(
-                        avatar: const Icon(Icons.delete_outline, size: 16, color: Colors.red),
+                        avatar: const AppIcon(HugeIcons.strokeRoundedDelete02, size: 16, color: Colors.red),
                         label: Text(
                           _aiModelSizeBytes != null
                               ? 'Delete model (${(_aiModelSizeBytes! / (1024 * 1024)).toStringAsFixed(0)} MB)'
@@ -1216,12 +1212,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     runSpacing: 4,
                     children: [
                       FilledButton.tonalIcon(
-                        icon: const Icon(Icons.download, size: 18),
+                        icon: const AppIcon(HugeIcons.strokeRoundedDownload04, size: 18),
                         label: const Text('Download AI Model (~397 MB)'),
                         onPressed: _startModelDownload,
                       ),
                       OutlinedButton.icon(
-                        icon: const Icon(Icons.folder_open, size: 18),
+                        icon: const AppIcon(HugeIcons.strokeRoundedFolder02, size: 18),
                         label: const Text('Select .gguf file'),
                         onPressed: _pickLocalModel,
                       ),
@@ -1241,35 +1237,35 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
               if (isContributionConfigured && _contribute)
                 ListTile(
-                  leading: const Icon(Icons.volunteer_activism_outlined),
+                  leading: const AppIcon(HugeIcons.strokeRoundedHandHeart),
                   title: const Text('Contribute a bank SMS format'),
                   subtitle: const Text(
                     'Review a masked SMS format and send it anonymously to improve AI & RAG',
                   ),
-                  trailing: const Icon(Icons.chevron_right),
+                  trailing: const AppIcon(HugeIcons.strokeRoundedArrowRight01),
                   onTap: () => ContributeSampleDialog.show(
                     context,
                     rawSms: '',
                   ),
                 ),
               ListTile(
-                leading: const Icon(Icons.menu_book_outlined),
+                leading: const AppIcon(HugeIcons.strokeRoundedBook02),
                 title: const Text('Simple contribution guide'),
                 subtitle: const Text(
                   'Learn how to contribute bank SMS formats on GitHub',
                 ),
-                trailing: const Icon(Icons.open_in_new, size: 18),
+                trailing: const AppIcon(HugeIcons.strokeRoundedLinkSquare02, size: 18),
                 onTap: GitHubContributionHelper.openReadmeGuide,
               ),
               const Divider(height: 32),
               SettingsHeader('Categorization'),
                 ListTile(
-                  leading: const Icon(Icons.storefront_outlined),
+                  leading: const AppIcon(HugeIcons.strokeRoundedStore01),
                   title: const Text('Merchants & defaults'),
                   subtitle: const Text(
                     'What each merchant is categorised as by default',
                   ),
-                  trailing: const Icon(Icons.chevron_right),
+                  trailing: const AppIcon(HugeIcons.strokeRoundedArrowRight01),
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => const MerchantDefaultsScreen(),
@@ -1279,12 +1275,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 const Divider(height: 32),
                 SettingsHeader('Cleanup'),
                 ListTile(
-                  leading: const Icon(Icons.merge_type),
+                  leading: const AppIcon(HugeIcons.strokeRoundedMerge),
                   title: const Text('Merge merchants'),
                   subtitle: const Text(
                     'Fold several spellings of one shop into a single name',
                   ),
-                  trailing: const Icon(Icons.chevron_right),
+                  trailing: const AppIcon(HugeIcons.strokeRoundedArrowRight01),
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) =>
@@ -1293,12 +1289,12 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                 ),
                 ListTile(
-                  leading: const Icon(Icons.credit_card),
+                  leading: const AppIcon(HugeIcons.strokeRoundedCreditCard),
                   title: const Text('Merge cards & accounts'),
                   subtitle: const Text(
                     'One account can arrive labelled differently by each alert',
                   ),
-                  trailing: const Icon(Icons.chevron_right),
+                  trailing: const AppIcon(HugeIcons.strokeRoundedArrowRight01),
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) =>
@@ -1307,13 +1303,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                 ),
                 ListTile(
-                  leading: const Icon(Icons.label_outline),
+                  leading: const AppIcon(HugeIcons.strokeRoundedTag01),
                   title: const Text('Categories'),
                   subtitle: const Text(
                     'Add one, or drop one you never use — its transactions '
                     'move, not go',
                   ),
-                  trailing: const Icon(Icons.chevron_right),
+                  trailing: const AppIcon(HugeIcons.strokeRoundedArrowRight01),
                   onTap: () => Navigator.of(context).push(
                     MaterialPageRoute<void>(
                       builder: (_) => const CategoriesScreen(),
@@ -1323,7 +1319,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 const Divider(height: 32),
                 SettingsHeader('Data'),
                 ListTile(
-                  leading: const Icon(Icons.table_view_outlined),
+                  leading: const AppIcon(HugeIcons.strokeRoundedTable01),
                   title: const Text('Export data'),
                   subtitle: const Text(
                     'A spreadsheet of everything — and the same file a '
@@ -1341,7 +1337,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ),
                 ),
                 ListTile(
-                  leading: const Icon(Icons.settings_backup_restore),
+                  leading: const AppIcon(HugeIcons.strokeRoundedDatabaseRestore),
                   title: const Text('Restore from backup'),
                   subtitle: const Text(
                     'Replaces everything in the app with an exported '
@@ -1361,13 +1357,13 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 const Divider(height: 32),
                 SettingsHeader('Server sync'),
                 ListTile(
-                  leading: const Icon(Icons.dns_outlined),
+                  leading: const AppIcon(HugeIcons.strokeRoundedServer),
                   title: const Text('Server address'),
                   subtitle: Text(_serverUrl?.toString() ?? 'Not set'),
                   onTap: _busyWithData ? null : _editServerUrl,
                 ),
                 ListTile(
-                  leading: const Icon(Icons.smartphone_outlined),
+                  leading: const AppIcon(HugeIcons.strokeRoundedSmartPhone01),
                   title: const Text('Name for this device'),
                   // Shown in the browser's device picker, so it is worth being
                   // able to tell two phones apart.
@@ -1375,9 +1371,9 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   onTap: _busyWithData ? null : _editDeviceLabel,
                 ),
                 ListTile(
-                  leading: Icon(_syncUser == null
-                      ? Icons.person_outline
-                      : Icons.verified_user_outlined),
+                  leading: AppIcon(_syncUser == null
+                      ? HugeIcons.strokeRoundedUser
+                      : HugeIcons.strokeRoundedSecurityCheck),
                   title: Text(_syncUser == null ? 'Sign in' : 'Signed in'),
                   subtitle: Text(_syncUser ?? 'Not signed in'),
                   trailing: _syncUser == null
@@ -1389,7 +1385,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   onTap: _busyWithData || _syncUser != null ? null : _signIn,
                 ),
                 ListTile(
-                  leading: const Icon(Icons.network_check_outlined),
+                  leading: const AppIcon(HugeIcons.strokeRoundedWifi01),
                   title: const Text('Test connection'),
                   subtitle: const Text(
                     'Checks the address without needing an account.',
@@ -1406,7 +1402,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         ),
                 ),
                 ListTile(
-                  leading: const Icon(Icons.cloud_upload_outlined),
+                  leading: const AppIcon(HugeIcons.strokeRoundedCloudUpload),
                   title: const Text('Sync now'),
                   subtitle: Text(
                     _syncStatus ??
@@ -1441,7 +1437,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 ),
                 if (_auto)
                   ListTile(
-                    leading: const Icon(Icons.schedule_outlined),
+                    leading: const AppIcon(HugeIcons.strokeRoundedClock01),
                     title: const Text('How often'),
                     subtitle: Text(describeSyncInterval(_autoMinutes)),
                     enabled: _syncUser != null,
@@ -1457,7 +1453,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   ),
                 ),
                 ListTile(
-                  leading: const Icon(Icons.backup_table_outlined),
+                  leading: const AppIcon(HugeIcons.strokeRoundedDatabase01),
                   title: const Text('Server rolling backups'),
                   subtitle: const Text(
                     'Daily 9:00 PM auto-backups, snapshot history and restore.',
@@ -1512,8 +1508,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
                     ),
                     if (release != null)
                       ListTile(
-                        leading: Icon(
-                          Icons.system_update_alt,
+                        leading: AppIcon(
+                          HugeIcons.strokeRoundedDownload04,
                           color: theme.colorScheme.primary,
                         ),
                         title: Text('Version ${release.version} available'),
@@ -1675,10 +1671,10 @@ class _CredentialsDialogState extends State<_CredentialsDialog> {
                 labelText: 'Password',
                 border: const OutlineInputBorder(),
                 suffixIcon: IconButton(
-                  icon: Icon(
+                  icon: AppIcon(
                     _obscurePassword
-                        ? Icons.visibility_outlined
-                        : Icons.visibility_off_outlined,
+                        ? HugeIcons.strokeRoundedView
+                        : HugeIcons.strokeRoundedViewOff,
                   ),
                   tooltip:
                       _obscurePassword ? 'Show password' : 'Hide password',

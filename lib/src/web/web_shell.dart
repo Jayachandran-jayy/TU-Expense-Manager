@@ -41,6 +41,7 @@ import 'api_client.dart';
 import 'edit_sheets.dart';
 import 'session.dart';
 import 'transactions_table.dart';
+import '../ui_shared/app_icon.dart';
 
 /// How stale a snapshot may be before it is called out.
 ///
@@ -417,8 +418,8 @@ class _WebShellState extends State<WebShell> {
                     borderRadius: BorderRadius.circular(8),
                   ),
                   alignment: Alignment.center,
-                  child: Icon(
-                    Icons.account_balance_wallet_rounded,
+                  child: AppIcon(
+                    HugeIcons.strokeRoundedWallet01,
                     size: 16,
                     color: Theme.of(context).colorScheme.primary,
                   ),
@@ -449,7 +450,7 @@ class _WebShellState extends State<WebShell> {
             // RefreshIndicator is unreachable here and this is the way in.
             tooltip: 'Reload from the server',
             onPressed: _loading ? null : () => _load(),
-            icon: const Icon(Icons.refresh),
+            icon: const AppIcon(HugeIcons.strokeRoundedRefresh),
           ),
           IconButton(
             tooltip: 'Sign out',
@@ -457,7 +458,7 @@ class _WebShellState extends State<WebShell> {
               await widget.api.logout();
               widget.session.signOut();
             },
-            icon: const Icon(Icons.logout),
+            icon: const AppIcon(HugeIcons.strokeRoundedLogout01),
           ),
           // Last, so it is in the corner — the same place the phone puts it, and
           // the same widget, saying the same thing about the same link.
@@ -474,18 +475,18 @@ class _WebShellState extends State<WebShell> {
         onDestinationSelected: (int i) => setState(() => _tab = _Tab.values[i]),
         destinations: const <Widget>[
           NavigationDestination(
-            icon: Icon(Icons.pie_chart_outline),
-            selectedIcon: Icon(Icons.pie_chart),
+            icon: AppIcon(HugeIcons.strokeRoundedPieChart),
+            selectedIcon: AppIcon(HugeIcons.strokeRoundedPieChart),
             label: 'Dashboard',
           ),
           NavigationDestination(
-            icon: Icon(Icons.receipt_long_outlined),
-            selectedIcon: Icon(Icons.receipt_long),
+            icon: AppIcon(HugeIcons.strokeRoundedInvoice01),
+            selectedIcon: AppIcon(HugeIcons.strokeRoundedInvoice01),
             label: 'Transactions',
           ),
           NavigationDestination(
-            icon: Icon(Icons.account_balance_wallet_outlined),
-            selectedIcon: Icon(Icons.account_balance_wallet),
+            icon: AppIcon(HugeIcons.strokeRoundedWallet01),
+            selectedIcon: AppIcon(HugeIcons.strokeRoundedWallet01),
             label: 'Budgets',
           ),
         ],
@@ -496,7 +497,7 @@ class _WebShellState extends State<WebShell> {
   Widget _body(SnapshotStore? store, LedgerView? view) {
     if (_error != null && store == null) {
       return _Message(
-        icon: Icons.cloud_off_outlined,
+        icon: HugeIcons.strokeRoundedCloudSlowWind,
         message: _error!,
         onRetry: () => _load(),
       );
@@ -609,7 +610,7 @@ class _WebShellState extends State<WebShell> {
 
   Widget _devicePicker() => PopupMenuButton<String>(
         tooltip: 'Which device to show',
-        icon: const Icon(Icons.devices_outlined),
+        icon: const AppIcon(HugeIcons.strokeRoundedComputerPhoneSync),
         onSelected: (String id) => _load(device: id),
         itemBuilder: (BuildContext context) => <PopupMenuEntry<String>>[
           for (final RemoteDevice device in _devices)
@@ -619,10 +620,10 @@ class _WebShellState extends State<WebShell> {
               child: ListTile(
                 dense: true,
                 contentPadding: EdgeInsets.zero,
-                leading: Icon(
+                leading: AppIcon(
                   device.id == _device
-                      ? Icons.radio_button_checked
-                      : Icons.radio_button_unchecked,
+                      ? HugeIcons.strokeRoundedRadioButton
+                      : HugeIcons.strokeRoundedCircle,
                   size: 18,
                 ),
                 title: Text(device.label),
@@ -651,8 +652,8 @@ class _WebShellState extends State<WebShell> {
         padding: const EdgeInsets.symmetric(horizontal: 8),
         child: Row(
           children: <Widget>[
-            Icon(
-              stale ? Icons.warning_amber_outlined : Icons.cloud_done_outlined,
+            AppIcon(
+              stale ? HugeIcons.strokeRoundedAlert02 : HugeIcons.strokeRoundedCloudSavingDone01,
               size: 16,
               color: stale ? scheme.error : scheme.onSurfaceVariant,
             ),
@@ -674,7 +675,7 @@ class _WebShellState extends State<WebShell> {
     final ThemeController controller = ThemeController.instance;
     return PopupMenuButton<void>(
       tooltip: 'Appearance & Settings',
-      icon: const Icon(Icons.palette_outlined),
+      icon: const AppIcon(HugeIcons.strokeRoundedPaintBoard),
       itemBuilder: (BuildContext context) => <PopupMenuEntry<void>>[
         const PopupMenuItem<void>(
           enabled: false,
@@ -688,7 +689,7 @@ class _WebShellState extends State<WebShell> {
             onTap: () => controller.setThemeMode(mode),
             child: Row(
               children: <Widget>[
-                Icon(
+                AppIcon(
                   mode.icon,
                   size: 18,
                   color: controller.appThemeMode == mode
@@ -698,8 +699,8 @@ class _WebShellState extends State<WebShell> {
                 const SizedBox(width: 12),
                 Expanded(child: Text(mode.label)),
                 if (controller.appThemeMode == mode)
-                  Icon(
-                    Icons.check,
+                  AppIcon(
+                    HugeIcons.strokeRoundedTick02,
                     size: 18,
                     color: Theme.of(context).colorScheme.primary,
                   ),
@@ -730,8 +731,8 @@ class _WebShellState extends State<WebShell> {
                 const SizedBox(width: 12),
                 Expanded(child: Text(accent.label)),
                 if (controller.accentColor == accent)
-                  Icon(
-                    Icons.check,
+                  AppIcon(
+                    HugeIcons.strokeRoundedTick02,
                     size: 18,
                     color: Theme.of(context).colorScheme.primary,
                   ),
@@ -751,7 +752,7 @@ class _WebShellState extends State<WebShell> {
             onTap: () => controller.setIconPack(pack),
             child: Row(
               children: <Widget>[
-                Icon(
+                AppIcon(
                   pack.icon,
                   size: 18,
                   color: controller.appIconPack == pack
@@ -761,8 +762,8 @@ class _WebShellState extends State<WebShell> {
                 const SizedBox(width: 12),
                 Expanded(child: Text(pack.label)),
                 if (controller.appIconPack == pack)
-                  Icon(
-                    Icons.check,
+                  AppIcon(
+                    HugeIcons.strokeRoundedTick02,
                     size: 18,
                     color: Theme.of(context).colorScheme.primary,
                   ),
@@ -830,7 +831,7 @@ class _Message extends StatelessWidget {
     this.onRetry,
   });
 
-  final IconData icon;
+  final HugeIconData icon;
   final String message;
   final VoidCallback? onRetry;
 
@@ -843,7 +844,7 @@ class _Message extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: <Widget>[
-                Icon(icon, size: 48, color: Theme.of(context).colorScheme.outline),
+                AppIcon(icon, size: 48, color: Theme.of(context).colorScheme.outline),
                 const SizedBox(height: 16),
                 Text(message, textAlign: TextAlign.center),
                 if (onRetry != null) ...<Widget>[

@@ -7,6 +7,8 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tu_expense_tracker/main.dart';
+import 'package:tu_expense_tracker/src/ui_shared/app_icon.dart';
+import 'support/icon_finders.dart';
 
 void main() {
   TestWidgetsFlutterBinding.ensureInitialized();
@@ -125,7 +127,7 @@ void main() {
     await tester.pumpAndSettle();
 
     // Verify initial selected icon and text are rendered in the dropdown
-    expect(find.byIcon(Icons.brightness_auto_outlined), findsOneWidget);
+    expect(findAppIcon(HugeIcons.strokeRoundedSunCloud02), findsOneWidget);
     expect(find.text('System'), findsOneWidget);
 
     // Open dropdown menu
@@ -133,9 +135,9 @@ void main() {
     await tester.pumpAndSettle();
 
     // Verify all mode options are rendered in the menu
-    expect(find.byIcon(Icons.light_mode_outlined), findsOneWidget);
-    expect(find.byIcon(Icons.dark_mode_outlined), findsOneWidget);
-    expect(find.byIcon(Icons.contrast), findsOneWidget);
+    expect(findAppIcon(HugeIcons.strokeRoundedSun03), findsOneWidget);
+    expect(findAppIcon(HugeIcons.strokeRoundedMoon02), findsOneWidget);
+    expect(findAppIcon(HugeIcons.strokeRoundedContrast), findsOneWidget);
     expect(find.text('Light'), findsOneWidget);
     expect(find.text('Dark'), findsOneWidget);
     expect(find.text('OLED Black'), findsOneWidget);

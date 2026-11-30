@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../core/constants.dart';
 import '../core/ledger.dart';
 import '../core/models.dart';
+import 'app_icon.dart';
 
 
 /// Lets the user tick several of [options] at once, returning the new selection
@@ -100,13 +101,13 @@ class PeriodBar extends StatelessWidget {
           if (only != null)
             IconButton(
               tooltip: 'Previous month',
-              icon: const Icon(Icons.chevron_left),
+              icon: const AppIcon(HugeIcons.strokeRoundedArrowLeft01),
               onPressed: () => onChanged(<YearMonth>{only.plus(-1)}),
             ),
           Expanded(
             child: OutlinedButton.icon(
               onPressed: () => _pick(context),
-              icon: const Icon(Icons.calendar_month_outlined, size: 18),
+              icon: const AppIcon(HugeIcons.strokeRoundedCalendar03, size: 18),
               label: Text(
                 periodLabel(months),
                 maxLines: 1,
@@ -118,7 +119,7 @@ class PeriodBar extends StatelessWidget {
           if (only != null)
             IconButton(
               tooltip: 'Next month',
-              icon: const Icon(Icons.chevron_right),
+              icon: const AppIcon(HugeIcons.strokeRoundedArrowRight01),
               onPressed:
                   canGoForward ? () => onChanged(<YearMonth>{only.plus(1)}) : null,
             ),
@@ -197,10 +198,10 @@ class _MultiSelectSheetState<T> extends State<_MultiSelectSheet<T>> {
                       final T option = widget.options[index];
                       final bool isSelected = _selected.contains(option);
                       if (widget.single) {
-                        final Widget radioIcon = Icon(
+                        final Widget radioIcon = AppIcon(
                           isSelected
-                              ? Icons.radio_button_checked
-                              : Icons.radio_button_unchecked,
+                              ? HugeIcons.strokeRoundedRadioButton
+                              : HugeIcons.strokeRoundedCircle,
                           color: isSelected
                               ? theme.colorScheme.primary
                               : theme.colorScheme.outline,
@@ -346,8 +347,8 @@ class FilterTriggerButton extends StatelessWidget {
                 ),
               ],
               const SizedBox(width: 4),
-              Icon(
-                Icons.keyboard_arrow_down,
+              AppIcon(
+                HugeIcons.strokeRoundedArrowDown01,
                 size: 18,
                 color: fgColor,
               ),
@@ -410,8 +411,8 @@ class ActiveFilterChipToken extends StatelessWidget {
             borderRadius: BorderRadius.circular(12),
             child: Padding(
               padding: const EdgeInsets.all(3),
-              child: Icon(
-                Icons.close,
+              child: AppIcon(
+                HugeIcons.strokeRoundedCancel01,
                 size: 13,
                 color: theme.colorScheme.onSurfaceVariant,
               ),
