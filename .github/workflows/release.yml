@@ -7,9 +7,14 @@ name: Release
 #
 # Tag globs are case-sensitive, so both cases are listed — a `V1.0.0` tag would
 # silently match nothing against a `v*` pattern alone.
+#
+# Every merge to main also builds the signed APKs and keeps them as a build
+# artifact on the run (Actions → Release → the run → app-release-apks). That
+# build publishes nothing: no Release, no container image.
 on:
   push:
     tags: ['v*', 'V*']
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -112,6 +117,8 @@ jobs:
   # here, so what ships is exactly what the Dockerfile produces.
   image:
     name: Publish container image
+    # Not on merges to main: those only build the APK.
+    if: github.ref_type == 'tag' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
     permissions:
       contents: read

@@ -77,6 +77,7 @@ RUN cd server && dart pub get
 
 COPY --chown=builder:builder analysis_options.yaml ./
 COPY --chown=builder:builder lib ./lib
+COPY --chown=builder:builder assets ./assets
 COPY --chown=builder:builder web ./web
 COPY --chown=builder:builder server ./server
 
