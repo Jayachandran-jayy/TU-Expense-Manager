@@ -2,68 +2,256 @@
   "id": "rw_equity",
   "country": "RW",
   "senders": ["EQUITYBANK"],
-  "keywords": ["received", "successfully sent", "Auth for card"],
-  "templates": [
+  "paymentType": "Equity Bank",
+  "keywords": ["successfully sent", "Auth for card", "debited with", "credited with", "paid from account"],
+  "strip": ["(?<=Amt:\\s*[A-Z]{3}\\s[\\d ]*\\d) (?=\\d{3}\\b)", "Repayment amount of[\\s\\S]*$", "(?<=On: ?\\d{1,2}-[A-Za-z]{3}-\\d{2}) \\d{1,2}:\\d{2}:\\d{2}"],
+  "rules": [
     {
-      "id": "equity_card_auth",
+      "id": "equity_request",
+      "kind": "ignore",
+      "when": ["Request to send", "received for processing"],
+      "samples": [
+        {"text": "Confirmed. Request to send RWF 40000.00 to JOHN DOE bank account 0*****XXXX has been received for processing. You will receive a confirmation once the transaction is completed.  Ref. 300000000001 on 02 Aug 2026 at 18:13 CAT Charges RWF 0.00."}
+      ]
+    },
+    {
+      "id": "equity_otp",
+      "kind": "ignore",
+      "when": ["Never share this code"],
+      "samples": [
+        {"text": "Never share this code with anyone, including us. Use code 123456 to send 40000.00 RWF to JOHN DOE."}
+      ]
+    },
+    {
+      "id": "equity_to_momo",
+      "kind": "transfer_out",
       "direction": "debit",
-      "pattern": "Dear [^,]+,\\s*Auth for card {instrument} Date:\\s*{date}\\s+Amt:\\s*{currency}\\s+{amount}\\s+Details:\\s*{merchant}\\s*\\.\\s*Customer Care:.*",
+      "when": ["successfully sent to", "MTN Ref"],
+      "merchant": ["sent to {merchant}. MTN Ref"],
       "samples": [
         {
-          "text": "Dear JOHN, Auth for card 4XXX..XXXX Date:2026-11-16 16:26:41 Amt: USD 20.00 Details:OPENAI *CHATGPT SUBSCR . Customer Care: +250788190000/ +25073736000",
-          "expect": {
-            "amount": 20,
-            "fee": null,
-            "merchant": "OPENAI *CHATGPT SUBSCR",
-            "direction": "debit",
-            "currency": "USD",
-            "ref": "",
-            "date": "2026-11-16T16:26:41"
-          }
+          "text": "25000.00 RWF was successfully sent to JOHN DOE 2507XXXXXXXX. MTN Ref. A00000000001A. Ref. A00000000001A on 29/06/25 at 21:05:39 CAT. Charges 0.00 RWF",
+          "expect": {"amount": 25000, "fee": 0, "merchant": "JOHN DOE", "direction": "debit", "currency": "RWF", "ref": "A00000000001A", "date": "2025-06-29T21:05:39", "kind": "transfer_out"}
+        },
+        {
+          "text": "10000.00 RWF was successfully sent to JOHN DOE 2507XXXXXXXX. MTN Ref. 300000000002. Ref. 300000000002 on 12/05/23 at 23:57:30 CAT. Charges 0.00 RWF",
+          "expect": {"amount": 10000, "merchant": "JOHN DOE", "direction": "debit", "ref": "300000000002", "kind": "transfer_out"}
         }
-      ],
-      "negatives": [
-        "Your Equity OTP is 553201. It expires in 5 minutes."
+      ]
+    },
+    {
+      "id": "equity_to_mobile",
+      "kind": "transfer_out",
+      "direction": "debit",
+      "when": ["successfully sent to", " 0*****"],
+      "merchant": ["sent to {merchant} . Ref", "sent to {merchant}. Ref"],
+      "samples": [
+        {
+          "text": "1500.00 RWF has been successfully sent to JANE DOE 0*****XXXX . Ref. A0000000000B on 19/10/2026 at 19:53 CAT. Balance: RWF 5000.75 Charges  RWF 20.00, SMS alert charge RWF 4.00 Customer care: +250788190000",
+          "expect": {"amount": 1500, "fee": 24, "merchant": "JANE DOE", "direction": "debit", "ref": "A0000000000B", "date": "2026-10-19T19:53:00", "kind": "transfer_out"}
+        },
+        {
+          "text": "60000.00 RWF has been successfully sent to JOHN DOE 0*****XXXX . Ref. 300000000003 on 15 Aug 2026 at 23:23 CAT. Charges 20.00 RWF",
+          "expect": {"amount": 60000, "fee": 20, "merchant": "JOHN DOE", "direction": "debit", "kind": "transfer_out"}
+        }
+      ]
+    },
+    {
+      "id": "equity_own_accounts",
+      "kind": "transfer_out",
+      "direction": "debit",
+      "when": ["successfully sent from"],
+      "merchant": ["to {merchant}. Ref"],
+      "samples": [
+        {
+          "text": "12000.00 RWF has been successfully sent from 4********XXXX to 4********XXXX. Ref. A00000000004C on 06 Dec 2025 at 01:39 CAT. Charges 0.00 USD",
+          "expect": {"amount": 12000, "fee": 0, "merchant": "4********XXXX", "direction": "debit", "ref": "A00000000004C", "kind": "transfer_out"}
+        },
+        {
+          "text": "1000.00 USD has been successfully sent from 4********XXXX to 4********XXXX. Ref. A00000000005D on 06 Dec 2025 at 01:39 CAT. Charges 0.00 USD",
+          "expect": {"amount": 1000, "currency": "USD"}
+        }
       ]
     },
     {
       "id": "equity_sent",
       "direction": "debit",
-      "pattern": "{amount}\\s*{currency} has been successfully sent to {merchant} \\S+\\.\\s*Ref\\.\\s*{ref} on {date}\\..*?\\bTransaction charge RWF\\s*{fee}(?:,\\s*SMS alert charge RWF\\s*{fee_extra})?(?=,|\\s|$).*",
+      "when": ["successfully sent to"],
+      "merchant": ["sent to {merchant} . Ref", "sent to {merchant}. Ref"],
       "samples": [
         {
           "text": "200000.00 RWF has been successfully sent to JOHN DOE 4********1234. Ref. A00000000000 on 06 Nov 2026 at 08:23 CAT. Balance: RWF 5000.75 Transaction charge RWF 200.00, SMS alert charge RWF 4.00",
-          "expect": {
-            "amount": 200000,
-            "fee": 204,
-            "merchant": "JOHN DOE",
-            "direction": "debit",
-            "currency": "RWF",
-            "ref": "A00000000000"
-          }
+          "expect": {"amount": 200000, "fee": 204, "merchant": "JOHN DOE", "direction": "debit", "currency": "RWF", "ref": "A00000000000", "kind": "expense"}
+        },
+        {
+          "text": "200001.00 RWF has been successfully sent to JANE DOE 4********XXXX. Ref. 300000000006 on 12 Mar 2024 at 10:33 CAT. Charges 0.00 RWF",
+          "expect": {"amount": 200001, "fee": 0, "merchant": "JANE DOE", "direction": "debit", "date": "2024-03-12T10:33:00"}
+        },
+        {
+          "text": "1500.00 USD has been successfully sent to JANE DOE 4********XXXX. Ref. A00000000007E on 02 May 2025 at 15:05 CAT. Transaction charge 0.20 , SMS alert charge 0.00",
+          "expect": {"amount": 1500, "currency": "USD"}
+        }
+      ]
+    },
+    {
+      "id": "equity_card_auth",
+      "direction": "debit",
+      "when": ["Auth for card"],
+      "merchant": ["Details:{merchant} . Customer", "Details:{merchant}. Customer"],
+      "samples": [
+        {
+          "text": "Dear JOHN, Auth for card 4XXX..XXXX Date:2025-08-15 10:53:37 Amt: RWF 100 000.00 Details:GIPOROSO-ATM2 . Customer Care: +250788190000/ +25073736000",
+          "expect": {"amount": 100000, "fee": null, "merchant": "GIPOROSO-ATM2", "direction": "debit", "currency": "RWF", "ref": "", "date": "2025-08-15T10:53:37", "kind": "expense"}
+        },
+        {
+          "text": "Dear JOHN, Auth for card 4XXX..XXXX Date:2026-11-16 16:26:41 Amt: USD 20.00 Details:OPENAI *CHATGPT SUBSCR . Customer Care: +250788190000/ +25073736000",
+          "expect": {"amount": 20, "currency": "USD"}
+        }
+      ],
+      "negatives": ["Your Equity OTP is 553201. It expires in 5 minutes."]
+    },
+    {
+      "id": "equity_card_reversal",
+      "direction": "credit",
+      "when": ["Auth Reversal for card"],
+      "merchant": ["Details:{merchant} . Customer", "Details:{merchant}. Customer"],
+      "samples": [
+        {
+          "text": "Dear JOHN, Auth Reversal for card 4XXX..XXXX Date:2025-08-15 10:50:04 Amt: RWF 200 000.00 Details:GIPOROSO-ATM1 . Customer Care: +250788190000/ +25073736000",
+          "expect": {"amount": 200000, "merchant": "GIPOROSO-ATM1", "direction": "credit", "date": "2025-08-15T10:50:04"}
+        }
+      ]
+    },
+    {
+      "id": "equity_debited",
+      "direction": "debit",
+      "echo": true,
+      "when": ["debited with"],
+      "defaultMerchant": "Equity Bank",
+      "samples": [
+        {
+          "text": "Dear JOHN, You have been debited with RWF 10000 On: 13-May-23 11:57:28 Thank you for banking wit",
+          "expect": {"amount": 10000, "merchant": "Equity Bank", "direction": "debit", "echo": true}
+        },
+        {
+          "text": "Dear JOHN, you have been debited with RWF 5000  Charge 0 ref   3000001 from H/Q MAIN On: 11-May-24 01:52:48 balance 12345 Customer Care +250788190000/+25073736000 Thank you for banking with us",
+          "expect": {"amount": 5000, "fee": 0, "ref": "3000001", "direction": "debit", "echo": true}
+        }
+      ]
+    },
+    {
+      "id": "equity_paid",
+      "direction": "debit",
+      "when": ["paid from account", "successful"],
+      "defaultMerchant": "Equity Bank",
+      "samples": [
+        {
+          "text": "RWF 146320 paid from account 4XXXX*****XXX was successful. Charge RWF 0.00 Ref. 3000000008 on 27-Feb-2023 at 21:04",
+          "expect": {"amount": 146320, "fee": 0, "merchant": "Equity Bank", "direction": "debit", "ref": "3000000008", "date": "2023-02-27T21:04:00"}
+        }
+      ]
+    },
+    {
+      "id": "equity_withdrawn",
+      "direction": "debit",
+      "when": ["you have withdrawn"],
+      "merchant": ["from {merchant} On:"],
+      "defaultMerchant": "Equity Bank",
+      "samples": [
+        {
+          "text": "Dear JOHN, you have withdrawn USD 300 withdraw charges  5.01 ref   3000009 from REMERA 2 BRANCH On: 09-Nov-24 02:34:30 balance 1000.00 Customer Care +250788190000/+25073736000  Thank you for banki",
+          "expect": {"amount": 300, "currency": "USD"}
         }
       ]
     },
     {
       "id": "equity_received",
       "direction": "credit",
-      "pattern": "You have just received {currency}\\s+{amount}\\s+\\d+,\\s*REF\\s+{ref}\\s+{date}\\s+on\\s+{merchant}\\.\\s*Your new balance is.*",
+      "when": ["You have received", "to your Equity account"],
+      "merchant": ["from {merchant} to your"],
       "samples": [
         {
+          "text": "You have received 100000.00 RWF from JANE DOE 4********XXXX to your Equity account 4********XXXX. Ref. 300000000010 on 03 Mar 2024 at 18:46 CAT",
+          "expect": {"amount": 100000, "fee": null, "merchant": "JANE DOE", "direction": "credit", "ref": "300000000010", "date": "2024-03-03T18:46:00", "kind": "expense"}
+        },
+        {
+          "text": "You have received 500.00 USD from JANE DOE 4********XXXX to your Equity account 4********XXXX. Ref. 300000000011 on 03 Mar 2024 at 18:46 CAT",
+          "expect": {"amount": 500, "currency": "USD"}
+        }
+      ]
+    },
+    {
+      "id": "equity_ekash_received",
+      "direction": "credit",
+      "when": ["You have just received"],
+      "merchant": ["from {merchant}, REF", "on {merchant}."],
+      "samples": [
+        {
+          "text": "You have just received RWF 750000.0 from JOHN DOE 4********XXXX, REF 30000000012 2026-07-29T11:20:32.510+00:00 ON eKash",
+          "expect": {"amount": 750000, "merchant": "JOHN DOE", "direction": "credit", "ref": "30000000012"}
+        },
+        {
           "text": "You have just received RWF 205000.00 4000000000000, REF  S0000000 06 Nov 2026 on eKash. Your new balance is RWF 205081.75",
-          "expect": {
-            "amount": 205000,
-            "fee": null,
-            "merchant": "eKash",
-            "direction": "credit",
-            "currency": "RWF",
-            "ref": "S0000000",
-            "date": "2026-11-06"
-          }
+          "expect": {"amount": 205000, "fee": null, "merchant": "eKash", "direction": "credit", "currency": "RWF", "ref": "S0000000", "date": "2026-11-06"}
         }
       ],
-      "negatives": [
-        "Dear JOHN, your account balance is RWF 5000.75 as at 06 Nov 2026."
+      "negatives": ["Dear JOHN, your account balance is RWF 5000.75 as at 06 Nov 2026."]
+    },
+    {
+      "id": "equity_credited",
+      "direction": "credit",
+      "when": ["credited with"],
+      "defaultMerchant": "Equity Bank",
+      "samples": [
+        {
+          "text": "Dear JOHN,You have been credited with RWF 227786 ref   S300013 On: 04-Dec-23 09:55:25 balance 12345.18 Customer Care +250788190000/+25073736000 Thank you for banking with us",
+          "expect": {"amount": 227786, "merchant": "Equity Bank", "direction": "credit", "ref": "S300013"}
+        },
+        {
+          "text": "Dear JOHN,You have been credited with RWF 140000 On: 11-Feb-23 08:26:07 Thank you for banking wi",
+          "expect": {"amount": 140000, "direction": "credit"}
+        }
+      ]
+    },
+    {
+      "id": "equity_cash_deposit",
+      "direction": "credit",
+      "when": ["Cash deposit to account", "successfuly completed"],
+      "defaultMerchant": "Cash deposit",
+      "samples": [
+        {
+          "text": "Confirmed. Cash deposit to account XXXXXXXXXXXXX of amount 10000 RWF successfuly completed,with RefNo 300000000014.",
+          "expect": {"amount": 10000, "merchant": "Cash deposit", "direction": "credit"}
+        }
+      ]
+    },
+    {
+      "id": "equity_deposited",
+      "direction": "credit",
+      "when": ["You have deposited"],
+      "merchant": ["from {merchant} On:"],
+      "defaultMerchant": "Equity Bank",
+      "samples": [
+        {
+          "text": "Dear JOHN,You have deposited a cheque of RWF 414600maturing On:11-FEB-25Customer Care +250788190000/+25073736000 Thank you for banking with us",
+          "expect": {"amount": 414600, "merchant": "Equity Bank", "direction": "credit"}
+        },
+        {
+          "text": "Dear JOHN,You have deposited USD 500 Deposit charges  0 ref   3000015 from REMERA 2 BRANCH On: 17-Aug-24 01:23:34 balance 1000.26 balance of accumulated interest earned 0 Customer Care +2507881900",
+          "expect": {"amount": 500, "currency": "USD"}
+        }
+      ]
+    },
+    {
+      "id": "equity_loan",
+      "direction": "credit",
+      "when": ["loan application of", "approved and credited"],
+      "defaultMerchant": "Equity Bank loan",
+      "samples": [
+        {
+          "text": "Your loan application of 50000 RWF is approved and credited to your account. Repayment amount of 53958 RWF will be due on 30-Sep-2023",
+          "expect": {"amount": 50000, "merchant": "Equity Bank loan", "direction": "credit"}
+        }
       ]
     }
   ]

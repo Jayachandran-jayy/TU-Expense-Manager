@@ -1,0 +1,40 @@
+{
+  "id": "rw_mtn",
+  "country": "RW",
+  "senders": ["MTN RW"],
+  "paymentType": "MoMo",
+  "rules": [
+    {
+      "id": "mtn_momo_bonus",
+      "kind": "ignore",
+      "when": ["Thank you for using MoMo", "bonus of"],
+      "samples": [
+        {"text": "Thank you for using MoMo, you have received a bonus of 20.00 Frw airtime to be used to call all MTN numbers. This bonus expires at 23:59:59. Urakoze gukoresha MoMo, wakiriye inyongera ingana na 20.00 Frw ukoresha uhamagara kuri numero za MTN. Iyi nyongera irarangira saa 23:59:59"}
+      ]
+    },
+    {
+      "id": "mtn_airtime_bonus",
+      "kind": "ignore",
+      "when": ["yamainite uguze"],
+      "samples": [
+        {"text": "Yello Uhawe 20% yamainite uguze angana na 100.00 Frw. Komeza ugure amainite kuri MoMo uhabwe inyongera ya 20% ako kanya. Yello You have received 20% of 100.00. Keep purchasing airtime via MoMo and get more bonus instantly."}
+      ]
+    },
+    {
+      "id": "mtn_ihereze_loan",
+      "kind": "ignore",
+      "when": ["Ihereze loan"],
+      "samples": [
+        {"text": "Yello, you have successfully paid your Ihereze loan of 100.00 Rwf. Unpaid Loan is 475.00 Rwf. MA Balance is 0.00 Rwf."}
+      ]
+    },
+    {
+      "id": "mtn_loan_repaid",
+      "kind": "ignore",
+      "when": ["kwishyura ideni"],
+      "samples": [
+        {"text": "Umaze kwishyura ideni rya 500.00 Frw. Usigaranye ideni rya 225.00 Frw rigomba kwishyurwa mu minsi itarenze 7."}
+      ]
+    }
+  ]
+}

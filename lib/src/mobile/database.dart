@@ -32,6 +32,7 @@ class AppDatabase {
 
   static const String uncategorized = kUncategorized;
   static const String _feesCategory = 'Fees';
+  static const int _echoWindowMs = 10 * 60 * 1000;
   static const List<String> _defaultCategories = <String>[
     uncategorized, // inserted first so it always lands on id = 1
     'Grocery',
@@ -600,7 +601,11 @@ class AppDatabase {
 
   Future<int> uncategorizedId() async {
     if (_uncategorizedId != null) return _uncategorizedId!;
-    final db = await database;
+    return _uncategorizedIdIn(await database);
+  }
+
+  Future<int> _uncategorizedIdIn(DatabaseExecutor db) async {
+    if (_uncategorizedId != null) return _uncategorizedId!;
     final rows = await db.query(
       'categories',
       columns: <String>['id'],
@@ -831,7 +836,9 @@ class AppDatabase {
     final rows = await db.rawQuery('''
       SELECT MIN(COALESCE(a.canonical, t.merchant)) AS merchant,
              COUNT(*)        AS txn_count,
-             SUM(CASE WHEN t.direction = 'debit' THEN t.amount ELSE 0 END)
+             SUM(CASE WHEN t.direction = 'debit'
+                       AND (tc.name IS NULL OR tc.name <> '$kTransfersCategory' COLLATE NOCASE)
+                      THEN t.amount ELSE 0 END)
                              AS total_spent,
              MAX(t.date)     AS last_seen,
              m.category_id   AS default_category_id,
@@ -842,6 +849,7 @@ class AppDatabase {
       LEFT JOIN merchant_mappings m
              ON m.merchant_name = COALESCE(a.canonical, t.merchant)
       LEFT JOIN categories        c ON c.id = m.category_id
+      LEFT JOIN categories       tc ON tc.id = t.category_id
       GROUP BY COALESCE(a.canonical, t.merchant) COLLATE NOCASE
       ORDER BY txn_count DESC, merchant ASC
     ''');
@@ -913,6 +921,9 @@ class AppDatabase {
       // Everything falls back to it — ingest, a pre-v4 restore, a merchant set
       // to always ask. There would be nowhere for any of that to land.
       throw ArgumentError('$uncategorized cannot be deleted');
+    }
+    if (category.name.toLowerCase() == kTransfersCategory.toLowerCase()) {
+      throw ArgumentError('$kTransfersCategory cannot be deleted');
     }
     if (category.id == moveToId) {
       throw ArgumentError('A category cannot be moved into itself');
@@ -1133,17 +1144,32 @@ class AppDatabase {
   // 3. AUTO-CATEGORIZE
   // -------------------------------------------------------------------------
 
-  /// Looks the merchant up in `merchant_mappings`; falls back to
-  /// 'Uncategorized' when this merchant has never been classified.
-  /// Returns the new row id, or 0 when the SMS was a duplicate or names a
-  /// transaction the user has deleted.
-  ///
-  /// Credits go through the same mapping lookup on purpose — a refund from
-  /// AMAZON landing back in Shopping is the useful behaviour.
-  /// Checks whether a parsed transaction is already recorded or tombstoned.
-  Future<bool> isDuplicateOrDeleted(ParsedSms sms) async {
-    final db = await database;
+  static ParsedSms _withEchoReference(ParsedSms sms) {
+    if (!sms.echo) return sms;
+    final String reference = sms.reference.isNotEmpty
+        ? sms.reference
+        : '${sms.date.millisecondsSinceEpoch}';
+    return ParsedSms(
+      amount: sms.amount,
+      paymentType: sms.paymentType,
+      merchant: sms.merchant,
+      date: sms.date,
+      direction: sms.direction,
+      reference: 'echo:$reference',
+      templateId: sms.templateId,
+      hasExplicitTime: sms.hasExplicitTime,
+      currency: sms.currency,
+      fee: sms.fee,
+      kind: sms.kind,
+      echo: sms.echo,
+    );
+  }
 
+  /// Checks whether a parsed transaction is already recorded or tombstoned.
+  Future<bool> isDuplicateOrDeleted(ParsedSms sms) async =>
+      _isDuplicateOrDeleted(await database, _withEchoReference(sms));
+
+  Future<bool> _isDuplicateOrDeleted(DatabaseExecutor db, ParsedSms sms) async {
     final tombstone = await db.query(
       'deleted_transactions',
       columns: <String>['merchant'],
@@ -1262,34 +1288,82 @@ class AppDatabase {
       }
     }
 
-    return false;
-  }
-
-  /// Inserts a separate debit in Fees when the new transaction has a positive fee.
-  Future<int> insertParsed(ParsedSms sms) async {
-    final bool duplicateOrDeleted = await isDuplicateOrDeleted(sms);
-    if (duplicateOrDeleted) return 0;
-
-    final db = await database;
-    final mapping = await db.query(
-      'merchant_mappings',
-      columns: <String>['category_id'],
-      where: 'merchant_name = ?',
-      whereArgs: <Object?>[sms.merchant],
+    final String echoOnly = sms.echo ? '' : " AND reference LIKE 'echo:%'";
+    final nearbyTxn = await db.query(
+      'transactions',
+      columns: <String>['id'],
+      where: 'amount = ? AND direction = ? AND ABS(date - ?) <= ?$echoOnly',
+      whereArgs: <Object?>[
+        sms.amount,
+        sms.direction.name,
+        sms.date.millisecondsSinceEpoch,
+        _echoWindowMs,
+      ],
       limit: 1,
     );
+    return nearbyTxn.isNotEmpty;
+  }
 
-    // Nothing here needs to know about splits or about "always ask me". A
-    // merchant set to always ask has a mapping to Uncategorized, which this
-    // already reads and applies; a merchant never configured has no mapping and
-    // falls through to the same place. Both land uncategorized, which is
-    // exactly right, and a freshly imported alert is never split. Left alone
-    // deliberately.
-    final categoryId = mapping.isNotEmpty
-        ? mapping.first['category_id'] as int
-        : await uncategorizedId();
-
+  /// Looks the merchant up in `merchant_mappings`; falls back to
+  /// 'Uncategorized' when this merchant has never been classified. Transfers
+  /// (`TxnKind.transferOut`/`transferIn`) skip the mapping and are filed under
+  /// [kTransfersCategory], created on first use.
+  /// Returns the new row id, or 0 when the SMS was a duplicate or names a
+  /// transaction the user has deleted.
+  ///
+  /// Credits go through the same mapping lookup on purpose — a refund from
+  /// AMAZON landing back in Shopping is the useful behaviour.
+  ///
+  /// Echo alerts (a second SMS about the same money, `ParsedSms.echo`) are
+  /// stored with an `echo:` reference. Whichever arrives first wins: an echo is
+  /// skipped when any row with the same amount and direction lies within ten
+  /// minutes, and a primary alert is skipped when an echo row does — so the
+  /// echo, and any edit already made to it, stays. Neither leaves a tombstone.
+  ///
+  /// Inserts a separate debit in Fees when the new transaction has a positive fee.
+  Future<int> insertParsed(ParsedSms sms) async {
+    sms = _withEchoReference(sms);
+    final db = await database;
     return db.transaction<int>((txn) async {
+      if (await _isDuplicateOrDeleted(txn, sms)) return 0;
+
+      final int categoryId;
+      if (sms.kind == TxnKind.transferOut || sms.kind == TxnKind.transferIn) {
+        await txn.insert(
+          'categories',
+          <String, Object?>{
+            'name': kTransfersCategory,
+            'icon': categoryEmoji(kTransfersCategory),
+          },
+          conflictAlgorithm: ConflictAlgorithm.ignore,
+        );
+        final categories = await txn.query(
+          'categories',
+          columns: <String>['id'],
+          where: 'name = ?',
+          whereArgs: <Object?>[kTransfersCategory],
+          limit: 1,
+        );
+        categoryId = categories.first['id'] as int;
+      } else {
+        final mapping = await txn.query(
+          'merchant_mappings',
+          columns: <String>['category_id'],
+          where: 'merchant_name = ?',
+          whereArgs: <Object?>[sms.merchant],
+          limit: 1,
+        );
+        // Nothing here needs to know about splits or about "always ask me". A
+        // merchant set to always ask has a mapping to Uncategorized, which this
+        // already reads and applies; a merchant never configured has no mapping
+        // and falls through to the same place. Both land uncategorized, which is
+        // exactly right, and a freshly imported alert is never split. Left alone
+        // deliberately.
+        categoryId = mapping.isNotEmpty
+            ? mapping.first['category_id'] as int
+            : await _uncategorizedIdIn(txn);
+      }
+
       final id = await txn.insert(
         'transactions',
         <String, Object?>{
@@ -1907,6 +1981,7 @@ class AppDatabase {
   // -------------------------------------------------------------------------
 
   static const String _lastScannedKey = 'last_scanned_sms_date';
+  static const String _smsEngineVersionKey = 'sms_engine_version';
 
   /// The `date` of the newest inbox message already processed, or null when the
   /// inbox has never been scanned — which is what makes the first scan a full
@@ -1932,6 +2007,33 @@ class AppDatabase {
       <String, Object?>{
         'key': _lastScannedKey,
         'value': value.millisecondsSinceEpoch.toString(),
+      },
+      conflictAlgorithm: ConflictAlgorithm.replace,
+    );
+  }
+
+  /// The SMS engine version used for the last version-triggered full scan.
+  Future<int?> smsEngineVersion() async {
+    final db = await database;
+    final rows = await db.query(
+      'app_meta',
+      columns: <String>['value'],
+      where: 'key = ?',
+      whereArgs: <Object?>[_smsEngineVersionKey],
+      limit: 1,
+    );
+    if (rows.isEmpty) return null;
+    return int.tryParse(rows.first['value'] as String);
+  }
+
+  /// Records the SMS engine version after a full scan.
+  Future<void> setSmsEngineVersion(int value) async {
+    final db = await database;
+    await db.insert(
+      'app_meta',
+      <String, Object?>{
+        'key': _smsEngineVersionKey,
+        'value': value.toString(),
       },
       conflictAlgorithm: ConflictAlgorithm.replace,
     );

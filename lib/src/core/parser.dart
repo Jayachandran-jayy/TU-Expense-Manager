@@ -1,8 +1,7 @@
 /// Turning a bank SMS body into a transaction.
 ///
-/// Pure: one ordered list of anchored regexes, tried top to bottom, first match
-/// wins. Nothing here recognises a bank — the issuer text is captured, never
-/// matched on.
+/// Pure Dart. Tries phrase rules and regex templates in order for the active
+/// country. The first successful match wins.
 library;
 
 import 'amount.dart';
@@ -17,11 +16,23 @@ const String kSampleSms =
     'SMS BLKCC 2858 to 9840909000 if not you';
 
 
-/// Which way the money moved. Derived from *which template matched*, never
+/// Which way the money moved. Derived from *which rule or template matched*, never
 /// from scanning the body for words like "credit" — `PZCREDIT9772829` is a real
 /// merchant name that appears in a message beginning "Spent Rs.39791.72", and a
 /// keyword scan would book it as income.
 enum TxnDirection { debit, credit }
+
+enum TxnKind {
+  expense('expense'),
+  transferOut('transfer_out'),
+  transferIn('transfer_in');
+
+  const TxnKind(this.id);
+
+  final String id;
+}
+
+enum SmsClass { parsed, ignored, unknown }
 
 /// One transaction pulled out of an SMS body, before it touches the database.
 class ParsedSms {
@@ -36,6 +47,8 @@ class ParsedSms {
     this.hasExplicitTime = true,
     this.currency,
     this.fee,
+    this.kind = TxnKind.expense,
+    this.echo = false,
   });
 
   final double amount;
@@ -43,13 +56,15 @@ class ParsedSms {
   final String merchant;
   final DateTime date;
   final TxnDirection direction;
+  final TxnKind kind;
+  final bool echo;
 
   /// UPI Ref / UTR / Refno when the message carries one, otherwise ''. Part of
   /// the dedupe key, because two same-day payments of the same amount to the
   /// same payee are otherwise indistinguishable (UPI alerts have no clock time).
   final String reference;
 
-  /// Id of the [SmsTemplate] that matched. Diagnostic only.
+  /// Id of the [PackRule] or [SmsTemplate] that matched. Diagnostic only.
   final String templateId;
 
   /// True when the SMS spelled out an explicit clock time (e.g. HH:mm:ss); false
@@ -130,7 +145,7 @@ const String _date = r'(?<date>'
 const String _ref = r'(?:[.\s]+(?:Ref(?:\s*no)?|UTR|RRN)\.?\s*:?\s*(?<ref>\w+))?';
 
 class SmsParser {
-  /// Country of the app currency. When null, [parse] runs no templates.
+  /// Country of the app currency. When null, [parse] runs no rules or templates.
   static String? region = 'IN';
 
   /// The app currency code. Messages naming another currency are skipped (#17).
@@ -468,8 +483,11 @@ class SmsParser {
   );
 
   /// Flags possible transactions that match a base word or an active-region
-  /// pack keyword. A currency next to a number does not flag on its own.
+  /// pack keyword, unless an active-region rule ignores the message.
   static bool looksLikeTransaction(String body) {
+    if (_match(body, rulesOnly: true).classification == SmsClass.ignored) {
+      return false;
+    }
     if (_baseTransactionWords.hasMatch(body)) return true;
     for (final pack in _packs) {
       if (pack.country != region) continue;
@@ -605,41 +623,198 @@ class SmsParser {
     return null;
   }
 
-  /// Returns `null` when no template matches, which is how OTPs, promos and
-  /// statement alerts get filtered out.
+  /// Returns `null` for ignored messages and when no rule or template succeeds.
   /// Foreign-currency matches go to Unadded SMS (#17).
   ///
   /// [receivedAt] is when the SMS landed on the device. UPI alerts carry a date
   /// but no clock time; for those the arrival time-of-day is adopted so same-day
   /// rows sort sensibly. Pass nothing (manual paste) and they fall to midnight.
-  static ParsedSms? parse(String body, {DateTime? receivedAt}) {
-    ParsedSms? checkCurrency(ParsedSms parsed) {
+  static ParsedSms? parse(String body, {DateTime? receivedAt}) =>
+      _match(body, receivedAt: receivedAt).parsed;
+
+  /// Reports whether the message parsed, matched an ignore rule, or fell through.
+  static SmsClass classify(String body, {DateTime? receivedAt}) =>
+      _match(body, receivedAt: receivedAt).classification;
+
+  static ({ParsedSms? parsed, SmsClass classification}) _match(
+    String body, {
+    DateTime? receivedAt,
+    bool rulesOnly = false,
+  }) {
+    const unknown = (parsed: null, classification: SmsClass.unknown);
+    ({ParsedSms? parsed, SmsClass classification}) checkCurrency(
+      ParsedSms parsed,
+    ) {
       final messageCurrency = parsed.currency;
       if (messageCurrency != null && messageCurrency != SmsParser.currency) {
-        return null;
+        return unknown;
       }
-      return parsed;
+      return (parsed: parsed, classification: SmsClass.parsed);
     }
 
-    if (region == 'IN') {
-      final parsed = _tryTemplates(body, templates, _inr, receivedAt);
-      if (parsed != null) return checkCurrency(parsed);
-    }
+    final activeRegion = region;
+    if (activeRegion == null) return unknown;
+    final profile = CurrencyProfile.byCountry(activeRegion);
+    if (profile == null) return unknown;
+
+    final packTemplates = <({List<PackTemplate> entries, String body})>[];
     for (final pack in _packs) {
-      if (pack.country != region) continue;
+      if (pack.country != activeRegion || (rulesOnly && pack.rules.isEmpty)) {
+        continue;
+      }
       var stripped = body;
       for (final pattern in pack.strip) {
         stripped = stripped.replaceAll(pattern, '');
       }
+      if (!rulesOnly && pack.templates.isNotEmpty) {
+        packTemplates.add((entries: pack.templates, body: stripped));
+      }
+      for (final rule in pack.rules) {
+        if (!rule.appliesTo(stripped)) continue;
+        if (rule.ignore) {
+          return (parsed: null, classification: SmsClass.ignored);
+        }
+        final parsed = _parseRule(stripped, rule, profile, receivedAt);
+        if (parsed != null) return checkCurrency(parsed);
+      }
+    }
+    if (rulesOnly) return unknown;
+
+    for (final candidate in packTemplates) {
       final parsed = _tryTemplates(
-        stripped,
-        pack.templates.map((entry) => entry.template),
-        CurrencyProfile.byCountry(pack.country)!,
+        candidate.body,
+        candidate.entries.map((entry) => entry.template),
+        profile,
         receivedAt,
       );
       if (parsed != null) return checkCurrency(parsed);
     }
+    if (activeRegion == 'IN') {
+      final parsed = _tryTemplates(body, templates, _inr, receivedAt);
+      if (parsed != null) return checkCurrency(parsed);
+    }
+    return unknown;
+  }
+
+  static final _ruleCurrency =
+      '(?<![\\p{L}])(?:${CurrencyProfile.allSpellingsPattern})(?![\\p{L}])';
+  static final _ruleAmount = RegExp(
+    '(?<prefix>$_ruleCurrency)\\s*(?<after>${SmsPack.numberPattern})'
+    '|(?<before>${SmsPack.numberPattern})\\s*(?<suffix>$_ruleCurrency)',
+    caseSensitive: false,
+    unicode: true,
+  );
+  static final _nonTransactionAmountLabel = RegExp(
+    r'\b(?:balance|bal|avl|available|fees?|charges?|limit)\b'
+    r'(?:[^\S\r\n\u2028\u2029]|[:.]|\b(?:is|was)\b)*$',
+    caseSensitive: false,
+  );
+  static final _ruleFee = RegExp(
+    r'\b(?:fees?|(?:(?:transaction|sms\s+alert|withdraw)\s+)?charges?)\b'
+    r'(?:[:\s]|\b(?:of|is|was|paid)\b)*'
+    '(?:$_ruleCurrency\\s*)?'
+    '(?<fee>${SmsPack.numberPattern})(?:\\s*$_ruleCurrency)?',
+    caseSensitive: false,
+    unicode: true,
+  );
+  static final _ruleReference = RegExp(
+    r'\b(?:financial\s+transaction\s+id|ft\s+id|txid|transaction\s*id|ref\b)'
+    r'[:.\s]*(?<ref>[a-z]*\d[a-z\d]*)\b',
+    caseSensitive: false,
+  );
+  static final _ruleDate = RegExp(_date, caseSensitive: false);
+
+  static ({double amount, String currency})? _findRuleAmount(
+    String body,
+    CurrencyProfile profile,
+  ) {
+    for (final match in _ruleAmount.allMatches(body)) {
+      final start = match.start > 20 ? match.start - 20 : 0;
+      if (_nonTransactionAmountLabel.hasMatch(
+        body.substring(start, match.start),
+      )) {
+        continue;
+      }
+      final raw = match.namedGroup('after') ?? match.namedGroup('before')!;
+      final amount = parseAmount(raw, profile);
+      if (amount == null || amount <= 0) continue;
+      final spelling =
+          match.namedGroup('prefix') ?? match.namedGroup('suffix')!;
+      final currency = CurrencyProfile.bySpelling(spelling)?.code;
+      if (currency != null) return (amount: amount, currency: currency);
+    }
     return null;
+  }
+
+  static ParsedSms? _parseRule(
+    String body,
+    PackRule rule,
+    CurrencyProfile profile,
+    DateTime? receivedAt,
+  ) {
+    final money = _findRuleAmount(body, profile);
+    if (money == null) return null;
+    final merchant = _findRuleMerchant(body, rule);
+    if (merchant == null || merchant.trim().isEmpty) return null;
+    final stamp = _findRuleDate(body, receivedAt);
+    return ParsedSms(
+      amount: money.amount,
+      currency: money.currency,
+      paymentType: rule.paymentType ?? 'Unknown',
+      merchant: merchant,
+      date: stamp.date,
+      hasExplicitTime: stamp.hasTime,
+      direction: rule.direction!,
+      templateId: rule.id,
+      fee: _findRuleFee(body, profile),
+      reference: _findRuleReference(body),
+      kind: rule.kind,
+      echo: rule.echo,
+    );
+  }
+
+  static double? _findRuleFee(String body, CurrencyProfile profile) {
+    double? total;
+    for (final match in _ruleFee.allMatches(body)) {
+      final fee = parseAmount(match.namedGroup('fee')!, profile);
+      if (fee != null) total = (total ?? 0) + fee;
+    }
+    return total;
+  }
+
+  static String _findRuleReference(String body) =>
+      _normalize(_ruleReference.firstMatch(body)?.namedGroup('ref') ?? '');
+
+  static _Stamp _findRuleDate(String body, DateTime? receivedAt) {
+    final fallback = receivedAt ?? DateTime.now();
+    for (final match in _ruleDate.allMatches(body)) {
+      final stamp = _parseDate(
+        match.namedGroup('date')!,
+        defaultYear: fallback.year,
+      );
+      if (stamp == null) continue;
+      if (stamp.hasTime) return stamp;
+      return _Stamp(_withArrivalTime(stamp.date, receivedAt), hasTime: false);
+    }
+    return _Stamp(fallback, hasTime: false);
+  }
+
+  static final _ruleMerchantTrailingNumber = RegExp(
+    r'\s+(?=[\dX*]*[\d*])[\d*X]{9,}$',
+  );
+
+  static String? _findRuleMerchant(String body, PackRule rule) {
+    for (final pattern in rule.merchantPatterns) {
+      for (final match in pattern.allMatches(body)) {
+        final merchant = cleanMerchantName(match.namedGroup('merchant')!);
+        if (merchant.isEmpty) continue;
+        final trimmed = merchant
+            .replaceFirst(_ruleMerchantTrailingNumber, '')
+            .trim();
+        return trimmed.isEmpty ? merchant : trimmed;
+      }
+    }
+    return rule.defaultMerchant;
   }
 
   static ParsedSms? _tryTemplates(

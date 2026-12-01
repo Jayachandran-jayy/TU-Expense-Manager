@@ -15,6 +15,10 @@ const String kUncategorized = 'Uncategorized';
 /// this build has never heard of.
 const int kSchemaVersion = 15;
 
+/// Reserved for own-account transfers and created on demand outside the default
+/// list. It is excluded from all ledger totals and cannot be deleted.
+const String kTransfersCategory = 'Transfers';
+
 /// The longest note that is stored. Generous for the sentence a note actually
 /// is, and short enough that no single one can dominate the tile it annotates.
 const int kNoteMaxLength = 140;
@@ -36,3 +40,6 @@ const String kContributionKey = String.fromEnvironment('CONTRIB_KEY');
 
 /// True when the build carries a contributions backend.
 const bool isContributionConfigured = kContributionUrl != '' && kContributionKey != '';
+
+/// Bumped whenever the SMS engine or bundled packs change; a change triggers one full inbox rescan.
+const int kSmsEngineVersion = 3;
