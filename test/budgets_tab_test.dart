@@ -1,9 +1,12 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tu_expense_tracker/src/core/currency.dart';
 import 'package:tu_expense_tracker/src/core/ledger.dart';
 import 'package:tu_expense_tracker/src/core/models.dart';
 import 'package:tu_expense_tracker/src/core/parser.dart';
 import 'package:tu_expense_tracker/src/ui_shared/budgets_tab.dart';
+import 'package:tu_expense_tracker/src/ui_shared/currency_controller.dart';
 import 'package:tu_expense_tracker/src/ui_shared/formats.dart';
 
 void main() {
@@ -201,6 +204,37 @@ void main() {
 
       expect(selectedCat, isNotNull);
       expect(selectedMonth, currentMonth);
+    });
+  });
+
+  group('BudgetsTab · short amounts', () {
+    testWidgets('INR uses the Indian compact form', (tester) async {
+      tester.view.physicalSize = const Size(800, 2000);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() => tester.view.resetPhysicalSize());
+
+      await tester.pumpWidget(buildTestWidget());
+      await tester.pumpAndSettle();
+
+      expect(find.text('₹4.5k'), findsOneWidget);
+      expect(find.text('₹2.5k'), findsOneWidget);
+    });
+
+    testWidgets('RWF uses the code and K', (tester) async {
+      tester.view.physicalSize = const Size(800, 2000);
+      tester.view.devicePixelRatio = 1.0;
+      addTearDown(() => tester.view.resetPhysicalSize());
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+      await CurrencyController.instance
+          .setCurrency(CurrencyProfile.byCode('RWF')!);
+      addTearDown(() => CurrencyController.instance
+          .setCurrency(CurrencyProfile.byCode('INR')!));
+
+      await tester.pumpWidget(buildTestWidget());
+      await tester.pumpAndSettle();
+
+      expect(find.text('RWF 4.5K'), findsOneWidget);
+      expect(find.text('RWF 2.5K'), findsOneWidget);
     });
   });
 }

@@ -5,15 +5,17 @@ library;
 import 'dart:math' as math;
 import 'package:flutter/material.dart';
 
+import 'currency_controller.dart';
+
 /// An animated 3D spinning currency coin with a floating bobbing effect.
 class AnimatedCoin extends StatefulWidget {
   const AnimatedCoin({
     super.key,
-    this.symbol = '₹',
+    this.symbol,
     this.size = 56,
   });
 
-  final String symbol;
+  final String? symbol;
   final double size;
 
   @override
@@ -95,13 +97,17 @@ class _AnimatedCoinState extends State<AnimatedCoin>
                       ),
                     ),
                     child: Center(
-                      child: Text(
-                        widget.symbol,
-                        style: TextStyle(
-                          fontSize: widget.size * 0.44,
-                          fontWeight: FontWeight.w900,
-                          color: const Color(0xFF523300),
-                          height: 1.0,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(
+                          widget.symbol ??
+                              CurrencyController.instance.profile.symbol,
+                          style: TextStyle(
+                            fontSize: widget.size * 0.44,
+                            fontWeight: FontWeight.w900,
+                            color: const Color(0xFF523300),
+                            height: 1.0,
+                          ),
                         ),
                       ),
                     ),
@@ -270,12 +276,12 @@ class LoadingModal extends StatelessWidget {
     super.key,
     required this.message,
     this.subtitle,
-    this.symbol = '₹',
+    this.symbol,
   });
 
   final String message;
   final String? subtitle;
-  final String symbol;
+  final String? symbol;
 
   @override
   Widget build(BuildContext context) {
@@ -321,7 +327,7 @@ Future<T> withLoadingModal<T>({
   required BuildContext context,
   required String message,
   String? subtitle,
-  String symbol = '₹',
+  String? symbol,
   required Future<T> Function() task,
 }) async {
   if (!context.mounted) return await task();
@@ -404,13 +410,13 @@ class ProgressModal extends StatelessWidget {
     required this.controller,
     required this.initialMessage,
     this.initialSubtitle,
-    this.symbol = '₹',
+    this.symbol,
   });
 
   final ProgressController controller;
   final String initialMessage;
   final String? initialSubtitle;
-  final String symbol;
+  final String? symbol;
 
   @override
   Widget build(BuildContext context) {
@@ -482,7 +488,7 @@ Future<T> withProgressModal<T>({
   required BuildContext context,
   required String message,
   String? subtitle,
-  String symbol = '₹',
+  String? symbol,
   required Future<T> Function(ProgressController progress) task,
 }) async {
   if (!context.mounted) {

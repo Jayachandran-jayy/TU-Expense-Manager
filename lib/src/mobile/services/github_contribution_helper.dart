@@ -8,6 +8,9 @@ import 'dart:io';
 import 'package:flutter/services.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
+import '../../ui_shared/currency_controller.dart';
+import '../../ui_shared/formats.dart';
+
 /// Holds sanitized system diagnostics for bug reporting.
 class DeviceDiagnostics {
   final String appVersion;
@@ -55,7 +58,7 @@ class GitHubContributionHelper {
       'is_transaction': true,
       'type': transactionType.toLowerCase(),
       'amount': amount,
-      'currency': 'INR',
+      'currency': CurrencyController.instance.profile.code,
       'merchant': merchant,
       'account': account,
       'reference': reference ?? '[MASKED]',
@@ -70,7 +73,7 @@ class GitHubContributionHelper {
 - **Bank / Provider**: ${bankHint.isEmpty ? 'Unknown' : bankHint}
 - **Transaction Type**: $transactionType
 - **Extracted Merchant**: $merchant
-- **Extracted Amount**: ${amount != null ? '₹${amount.toStringAsFixed(2)}' : 'N/A'}
+- **Extracted Amount**: ${amount != null ? appMoneyFormat().format(amount) : 'N/A'}
 
 #### 📄 Sanitized SMS (Accounts, balances & refs masked)
 ```text

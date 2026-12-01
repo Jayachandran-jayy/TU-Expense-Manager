@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import '../../core/email_parser.dart';
 import '../../core/models.dart';
 import '../../core/parser.dart';
+import '../../ui_shared/formats.dart';
 import '../services/email_service.dart';
 import '../services/local_llm_service.dart';
 import 'add_transaction_screen.dart';
@@ -1024,7 +1025,7 @@ class _EmailTransactionsScreenState extends State<EmailTransactionsScreen> {
                           ),
                           const SizedBox(width: 6),
                           Text(
-                            '₹${parsed.amount.toStringAsFixed(2)}',
+                            appMoneyFormat().format(parsed.amount),
                             style: TextStyle(
                               fontWeight: FontWeight.bold,
                               fontSize: 13,

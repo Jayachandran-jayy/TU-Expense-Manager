@@ -24,6 +24,7 @@ import '../core/parser.dart';
 import '../core/statement_parser.dart';
 import '../ui_shared/budgets_tab.dart';
 import '../ui_shared/connection_dot.dart';
+import '../ui_shared/currency_controller.dart';
 import '../ui_shared/dashboard_tab.dart';
 import '../ui_shared/formats.dart';
 import '../ui_shared/loading_dialog.dart';
@@ -153,7 +154,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   late final SmsSource _sms = widget.smsSource ?? SmsSource();
   final UndoToastController _undoToastController = UndoToastController();
 
-  final NumberFormat _money = appMoneyFormat();
+  NumberFormat get _money => appMoneyFormat();
   final DateFormat _dateFormat = appDateFormat();
 
   List<ExpenseTxn> _transactions = <ExpenseTxn>[];
@@ -221,6 +222,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
+    CurrencyController.instance.addListener(_onCurrencyChanged);
     WidgetsBinding.instance.addObserver(this);
     // The `IndexedStack` in `build` is written out by hand while the
     // `NavigationBar` is generated from the enum, so a destination added
@@ -249,11 +251,16 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
 
   @override
   void dispose() {
+    CurrencyController.instance.removeListener(_onCurrencyChanged);
     WidgetsBinding.instance.removeObserver(this);
     AutoSync.instance.stop();
     ConnectionMonitor.instance.stop();
     _undoToastController.dispose();
     super.dispose();
+  }
+
+  void _onCurrencyChanged() {
+    if (mounted) setState(() {});
   }
 
   @override

@@ -13,6 +13,7 @@ import 'package:flutter/services.dart';
 import '../../core/contribution_checks.dart';
 import '../../core/ledger_prefs.dart';
 import '../../core/pii_sanitizer.dart';
+import '../../ui_shared/currency_controller.dart';
 import '../services/contribution_uploader.dart';
 import '../services/github_contribution_helper.dart';
 import '../../ui_shared/app_icon.dart';
@@ -478,7 +479,8 @@ class _ContributeSampleDialogState extends State<ContributeSampleDialog> {
                     controller: _amountController,
                     keyboardType: const TextInputType.numberWithOptions(decimal: true),
                     decoration: InputDecoration(
-                      labelText: 'Amount (₹)',
+                      labelText:
+                          'Amount (${CurrencyController.instance.profile.symbol})',
                       hintText: 'e.g. 450.00',
                       filled: true,
                       border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),

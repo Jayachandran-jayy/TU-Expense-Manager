@@ -19,9 +19,11 @@ import 'package:shared_preferences/shared_preferences.dart';
 import 'package:tu_expense_tracker/src/core/backup_data.dart';
 import 'package:tu_expense_tracker/src/core/backup_json.dart';
 import 'package:tu_expense_tracker/src/core/constants.dart';
+import 'package:tu_expense_tracker/src/core/currency.dart';
 import 'package:tu_expense_tracker/src/core/ledger.dart';
 import 'package:tu_expense_tracker/src/core/link_state.dart';
 import 'package:tu_expense_tracker/src/ui_shared/connection_dot.dart';
+import 'package:tu_expense_tracker/src/ui_shared/currency_controller.dart';
 import 'package:tu_expense_tracker/src/ui_shared/dashboard_tab.dart';
 import 'package:tu_expense_tracker/src/ui_shared/shared_controls.dart';
 import 'package:tu_expense_tracker/src/ui_shared/theme_controller.dart';
@@ -160,6 +162,7 @@ String snapshotFor({
   double first = 1200.0,
   double second = 300.0,
   DateTime? exportedAt,
+  String? currency,
 }) {
   // Mid-month, so a test running on the 1st or the 31st sees the same thing.
   final DateTime now = DateTime.now();
@@ -209,6 +212,7 @@ String snapshotFor({
       merchantDefaults: 0,
       nameAliases: 0,
       deleted: 0,
+      currency: currency,
     ),
   ));
 }
@@ -281,6 +285,60 @@ void main() {
     await pumpShell(tester, server);
 
     expect(find.byType(DashboardTab), findsOneWidget);
+  });
+
+  testWidgets('switching the currency redraws the money without a restart',
+      (WidgetTester tester) async {
+    final StubServer server = StubServer()
+      ..devices['phone'] = "Jay's Pixel"
+      ..snapshots['phone'] = snapshotFor(merchant: 'SWIGGY');
+    addTearDown(() =>
+        CurrencyController.instance.setCurrency(CurrencyProfile.byCode('INR')!));
+
+    await pumpShell(tester, server);
+    expect(find.textContaining('₹'), findsWidgets);
+    expect(find.textContaining('RWF'), findsNothing);
+
+    await CurrencyController.instance
+        .setCurrency(CurrencyProfile.byCode('RWF')!);
+    await tester.pumpAndSettle();
+
+    expect(find.textContaining('RWF'), findsWidgets);
+    expect(find.textContaining('₹'), findsNothing);
+  });
+
+  testWidgets('the dashboard uses the snapshot currency',
+      (WidgetTester tester) async {
+    final StubServer server = StubServer()
+      ..devices['phone'] = "Jay's Pixel"
+      ..snapshots['phone'] = snapshotFor(merchant: 'SWIGGY', currency: 'RWF');
+    final CurrencyProfile inr = CurrencyProfile.byCode('INR')!;
+    addTearDown(() => CurrencyController.instance.setCurrency(inr));
+    await CurrencyController.instance.setCurrency(inr);
+
+    await pumpShell(tester, server);
+
+    expect(find.byType(DashboardTab), findsOneWidget);
+    expect(find.textContaining('RWF'), findsWidgets);
+    expect(find.textContaining('₹'), findsNothing);
+  });
+
+  testWidgets('the dashboard uses INR when the snapshot omits currency',
+      (WidgetTester tester) async {
+    SharedPreferences.setMockInitialValues(<String, Object>{});
+    final StubServer server = StubServer()
+      ..devices['phone'] = "Jay's Pixel"
+      ..snapshots['phone'] = snapshotFor(merchant: 'SWIGGY');
+    final CurrencyProfile inr = CurrencyProfile.byCode('INR')!;
+    addTearDown(() => CurrencyController.instance.setCurrency(inr));
+    await CurrencyController.instance
+        .setCurrency(CurrencyProfile.byCode('RWF')!);
+
+    await pumpShell(tester, server);
+
+    expect(find.byType(DashboardTab), findsOneWidget);
+    expect(find.textContaining('₹'), findsWidgets);
+    expect(find.textContaining('RWF'), findsNothing);
   });
 
   testWidgets('a narrow window falls back to the phone own transactions screen',

@@ -5,6 +5,10 @@
 /// matched on.
 library;
 
+import 'amount.dart';
+import 'currency.dart';
+import 'sms_pack.dart';
+
 /// A real YES Bank credit card alert, used to prefill the manual-entry dialog
 /// so the whole pipeline can be exercised without SMS permission.
 const String kSampleSms =
@@ -30,6 +34,8 @@ class ParsedSms {
     this.reference = '',
     this.templateId = '',
     this.hasExplicitTime = true,
+    this.currency,
+    this.fee,
   });
 
   final double amount;
@@ -49,6 +55,16 @@ class ParsedSms {
   /// True when the SMS spelled out an explicit clock time (e.g. HH:mm:ss); false
   /// when only a calendar date was present and time was defaulted/borrowed.
   final bool hasExplicitTime;
+
+  /// The currency code named in the message. Null when the template has no
+  /// `{currency}` capture, as with India's Dart templates. In that case the
+  /// message is taken to be in the app currency.
+  final String? currency;
+
+  /// The charges named for this transaction, in the message currency.
+  /// Null when the template captures no charges. Any `{fee_extra}` is added
+  /// to the total.
+  final double? fee;
 
   bool get isCredit => direction == TxnDirection.credit;
 
@@ -73,7 +89,8 @@ class SmsTemplate {
   /// The single source of truth for spend-vs-receive.
   final TxnDirection direction;
 
-  /// Named groups: `amount`, `instrument`, `merchant`, `date`, optional `ref`.
+  /// Named groups: `amount`, `merchant`, and optional `instrument`, `date`,
+  /// `ref`, `currency`, and `fee`.
   final RegExp pattern;
 }
 
@@ -85,20 +102,27 @@ const String _cur = r'(?:INR|Rs\.?|₹)\s*';
 /// `122.02`, `39791.72`, `3,99,614.00` (Indian grouping), `150.0`, `500`.
 const String _amt = r'(?<amount>[\d,]+(?:\.\d{1,2})?)';
 
+// India's SMS templates are INR-only.
+final CurrencyProfile _inr = CurrencyProfile.byCode('INR')!;
+
 /// Standard English month names (full or abbreviated 3/4-letter).
 const String _monthPattern =
     r'(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:t(?:ember)?)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)';
+
+const String _offsetPattern = r'[+-]\d{2}:\d{2}';
+const String _zone = r'(?:\s*CAT\b)?'; // \s*: the am/pm \s* before it already ate the space
 
 /// Every date shape seen across issuers, longest first so a shape carrying a
 /// time is never truncated to its bare date by an earlier alternative.
 /// `_parseDate` reports whether the match actually included a clock time.
 const String _date = r'(?<date>'
-    r'\d{4}[-/.]\d{2}[-/.]\d{2}(?:[:\sT]+(?:at\s+)?\d{1,2}:\d{2}(?::\d{2})?\s*(?:am|pm)?)?' // 2026-08-13 07:19:26, 2026-08-13:07:19:26, 2026-08-13T07:19:26
-    r'|\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4}(?:\s*(?:at|,)?\s*\d{1,2}:\d{2}(?::\d{2})?\s*(?:am|pm)?)?' // 13-08-2026 09:21:35 am, 13-08-2026, 10:29 am, 13.08.2026, 10/08/26
-    '|\\d{1,2}(?:st|nd|rd|th)?[- /.]?' '$_monthPattern' r"(?:['\s/.-]+)(?:\d{4}|\d{2})(?:\s*(?:at|,)?\s*\d{1,2}:\d{2}(?::\d{2})?\s*(?:am|pm)?)?" // 11-Aug-26 12:30 pm, 06th Oct' 2026
-    '|' '$_monthPattern' r'\s+\d{1,2}(?:st|nd|rd|th)?,?\s+(?:\d{4}|\d{2})(?:\s*(?:at|,)?\s*\d{1,2}:\d{2}(?::\d{2})?\s*(?:am|pm)?)?' // Sep 21, 2026 at 11:20:00
-    r'|\d{1,2}[A-Za-z]{3}\d{2,4}(?:\s*(?:at|,)?\s*\d{1,2}:\d{2}(?::\d{2})?\s*(?:am|pm)?)?' // 11Aug26 12:30 pm
-    r'|\d{1,2}[-/]\d{1,2}(?:\s*(?:at|,)?\s*\d{1,2}:\d{2}(?::\d{2})?\s*(?:am|pm)?)?' // 13-09 14:30, 13-09
+    r'\d{4}[-/.]\d{2}[-/.]\d{2}(?:[:\sT]+(?:at\s+)?\d{1,2}:\d{2}(?::\d{2})?(?:\.\d+)?'
+    '(?:$_offsetPattern)?' r'\s*(?:am|pm)?' '$_zone)?' // 2026-08-13 07:19:26, 2026-08-13:07:19:26, 2026-11-10T13:09:50.927+02:00
+    r'|\d{1,2}[-/.]\d{1,2}[-/.]\d{2,4}(?:\s*(?:at|,)?\s*\d{1,2}:\d{2}(?::\d{2})?\s*(?:am|pm)?' '$_zone)?' // 13-08-2026 09:21:35 am, 13-08-2026, 10:29 am, 13.08.2026, 10/08/26
+    '|\\d{1,2}(?:st|nd|rd|th)?[- /.]?' '$_monthPattern' r"(?:['\s/.-]+)(?:\d{4}|\d{2})(?:\s*(?:at|,)?\s*\d{1,2}:\d{2}(?::\d{2})?\s*(?:am|pm)?" '$_zone)?' // 11-Aug-26 12:30 pm, 06th Oct' 2026
+    '|' '$_monthPattern' r'\s+\d{1,2}(?:st|nd|rd|th)?,?\s+(?:\d{4}|\d{2})(?:\s*(?:at|,)?\s*\d{1,2}:\d{2}(?::\d{2})?\s*(?:am|pm)?' '$_zone)?' // Sep 21, 2026 at 11:20:00
+    r'|\d{1,2}[A-Za-z]{3}\d{2,4}(?:\s*(?:at|,)?\s*\d{1,2}:\d{2}(?::\d{2})?\s*(?:am|pm)?' '$_zone)?' // 11Aug26 12:30 pm
+    r'|\d{1,2}[-/]\d{1,2}(?:\s*(?:at|,)?\s*\d{1,2}:\d{2}(?::\d{2})?\s*(?:am|pm)?' '$_zone)?' // 13-09 14:30, 13-09
     r')';
 
 /// Optional "Ref 213313774670" / "Ref no 123456789" / "UTR: 123456789" / "RRN 316719288101"
@@ -106,6 +130,21 @@ const String _date = r'(?<date>'
 const String _ref = r'(?:[.\s]+(?:Ref(?:\s*no)?|UTR|RRN)\.?\s*:?\s*(?<ref>\w+))?';
 
 class SmsParser {
+  /// Country of the app currency. When null, [parse] runs no templates.
+  static String? region = 'IN';
+
+  /// The app currency code. Messages naming another currency are skipped (#17).
+  static String currency = 'INR';
+
+  /// Shared date pattern with a named `date` capture for SMS pack templates.
+  static const String datePattern = _date;
+
+  static List<SmsPack> _packs = const [];
+
+  static void registerPacks(List<SmsPack> packs) {
+    _packs = List.unmodifiable(packs);
+  }
+
   /// Tried in order, first match wins. The four verified shapes come first so
   /// they always win over the broader unverified ones below them.
   static final List<SmsTemplate> templates = <SmsTemplate>[
@@ -423,9 +462,22 @@ class SmsParser {
 
   static RegExp _re(String source) => RegExp(source, caseSensitive: false);
 
-  /// Fallback check for messages that failed strict parsing but still look like transactions.
+  static final _baseTransactionWords = RegExp(
+    r'\b(rs\.?|inr|spent|debited|credited|txn|deducted|paid|deposited|withdrawn)\b',
+    caseSensitive: false,
+  );
+
+  /// Flags possible transactions that match a base word or an active-region
+  /// pack keyword. A currency next to a number does not flag on its own.
   static bool looksLikeTransaction(String body) {
-    return RegExp(r'\b(rs\.?|inr|spent|debited|credited|txn|deducted|paid|deposited|withdrawn)\b', caseSensitive: false).hasMatch(body);
+    if (_baseTransactionWords.hasMatch(body)) return true;
+    for (final pack in _packs) {
+      if (pack.country != region) continue;
+      for (final pattern in pack.keywordPatterns) {
+        if (pattern.hasMatch(body)) return true;
+      }
+    }
+    return false;
   }
 
   /// A loose, standalone amount extraction for a message that failed a full
@@ -436,8 +488,7 @@ class SmsParser {
   static double? extractAmountOnly(String body) {
     final RegExpMatch? match = _re('$_cur$_amt').firstMatch(body);
     if (match == null) return null;
-    final double? amount =
-        double.tryParse((_group(match, 'amount') ?? '').replaceAll(',', ''));
+    final double? amount = parseAmount(_group(match, 'amount') ?? '', _inr);
     return (amount == null || amount <= 0) ? null : amount;
   }
 
@@ -528,6 +579,12 @@ class SmsParser {
         : (date: stamp.date, hasTime: stamp.hasTime, end: match!.end);
   }
 
+  /// Reads one date string in any shape [_date] knows. Null when it is not a date.
+  static ({DateTime date, bool hasTime})? parseDate(String raw, {int? defaultYear}) {
+    final stamp = _parseDate(raw, defaultYear: defaultYear);
+    return stamp == null ? null : (date: stamp.date, hasTime: stamp.hasTime);
+  }
+
   static final RegExp _leadingDate = RegExp('^$_date', caseSensitive: false);
 
   /// Standalone extraction of a merchant name from an SMS message.
@@ -550,19 +607,54 @@ class SmsParser {
 
   /// Returns `null` when no template matches, which is how OTPs, promos and
   /// statement alerts get filtered out.
+  /// Foreign-currency matches go to Unadded SMS (#17).
   ///
   /// [receivedAt] is when the SMS landed on the device. UPI alerts carry a date
   /// but no clock time; for those the arrival time-of-day is adopted so same-day
   /// rows sort sensibly. Pass nothing (manual paste) and they fall to midnight.
   static ParsedSms? parse(String body, {DateTime? receivedAt}) {
+    ParsedSms? checkCurrency(ParsedSms parsed) {
+      final messageCurrency = parsed.currency;
+      if (messageCurrency != null && messageCurrency != SmsParser.currency) {
+        return null;
+      }
+      return parsed;
+    }
+
+    if (region == 'IN') {
+      final parsed = _tryTemplates(body, templates, _inr, receivedAt);
+      if (parsed != null) return checkCurrency(parsed);
+    }
+    for (final pack in _packs) {
+      if (pack.country != region) continue;
+      var stripped = body;
+      for (final pattern in pack.strip) {
+        stripped = stripped.replaceAll(pattern, '');
+      }
+      final parsed = _tryTemplates(
+        stripped,
+        pack.templates.map((entry) => entry.template),
+        CurrencyProfile.byCountry(pack.country)!,
+        receivedAt,
+      );
+      if (parsed != null) return checkCurrency(parsed);
+    }
+    return null;
+  }
+
+  static ParsedSms? _tryTemplates(
+    String body,
+    Iterable<SmsTemplate> templates,
+    CurrencyProfile profile,
+    DateTime? receivedAt,
+  ) {
     for (final template in templates) {
       final match = template.pattern.firstMatch(body);
       if (match == null) continue;
 
       // A template that matches but yields nonsense falls through to the next
       // one rather than rejecting the message outright.
-      final amount =
-          double.tryParse((_group(match, 'amount') ?? '').replaceAll(',', ''));
+      final amount = parseAmount(_group(match, 'amount') ?? '', profile);
       if (amount == null || amount <= 0) continue;
 
       final defaultYear = receivedAt?.year ?? DateTime.now().year;
@@ -580,6 +672,12 @@ class SmsParser {
       if (merchant.isEmpty) continue;
 
       final instrument = _normalize(_group(match, 'instrument') ?? '');
+      final currencyRaw = _group(match, 'currency');
+      final feeRaw = _group(match, 'fee');
+      final feeExtraRaw = _group(match, 'fee_extra');
+      final fee = feeRaw == null ? null : parseAmount(feeRaw, profile);
+      final feeExtra =
+          feeExtraRaw == null ? null : parseAmount(feeExtraRaw, profile);
 
       return ParsedSms(
         amount: amount,
@@ -592,6 +690,10 @@ class SmsParser {
         reference: _normalize(_group(match, 'ref') ?? ''),
         templateId: template.id,
         hasExplicitTime: stamp.hasTime,
+        currency: currencyRaw == null
+            ? null
+            : CurrencyProfile.bySpelling(currencyRaw)?.code,
+        fee: fee == null ? feeExtra : fee + (feeExtra ?? 0),
       );
     }
     return null;
@@ -636,37 +738,49 @@ class SmsParser {
     'dec': 12, 'december': 12,
   };
 
-  /// `yyyy-MM-dd[: ]HH:mm[:ss]` with optional `T` or `:` or space
+  static const Map<String, Duration> _zones = {'CAT': Duration(hours: 2)};
+
+  static Duration? _parseOffset(String? value) {
+    if (value == null) return null;
+    final sign = value[0];
+    if (sign != '+' && sign != '-') return _zones[value.toUpperCase()];
+    final minutes = int.parse(value.substring(1, 3)) * 60 +
+        int.parse(value.substring(4));
+    return Duration(minutes: sign == '-' ? -minutes : minutes);
+  }
+
+  /// `yyyy-MM-dd[: ]HH:mm[:ss][.fff][+hh:mm]` with optional `T` or `:` or space
   static final RegExp _isoish = RegExp(
-    r'^(\d{4})[-/.](\d{2})[-/.](\d{2})(?:[:\sT]+(?:at\s+)?(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(am|pm)?)?$',
+    r'^(\d{4})[-/.](\d{2})[-/.](\d{2})(?:[:\sT]+(?:at\s+)?(\d{1,2}):(\d{2})(?::(\d{2}))?(?:\.\d+)?'
+    '($_offsetPattern)?' r'\s*(am|pm)?(?:\s*(CAT))?)?$',
     caseSensitive: false,
   );
 
   /// `dd-MM-yyyy`, `dd/MM/yy`, `dd.MM.yyyy`, each with an optional `HH:mm[:ss]` and `am`/`pm`.
   static final RegExp _numeric = RegExp(
     r'^(\d{1,2})[-/.](\d{1,2})[-/.](\d{2,4})'
-    r'(?:\s*(?:at|,)?\s*(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(am|pm)?)?$',
+    r'(?:\s*(?:at|,)?\s*(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(am|pm)?(?:\s*(CAT))?)?$',
     caseSensitive: false,
   );
 
   /// `dd-MM` or `dd/MM` without year, with an optional `HH:mm[:ss]` and `am`/`pm`.
   static final RegExp _numericShort = RegExp(
     r'^(\d{1,2})[-/.](\d{1,2})'
-    r'(?:\s*(?:at|,)?\s*(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(am|pm)?)?$',
+    r'(?:\s*(?:at|,)?\s*(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(am|pm)?(?:\s*(CAT))?)?$',
     caseSensitive: false,
   );
 
   /// `11-Aug-26`, `11Aug26`, `11-Aug-2026`, `11 Aug 2026`, `06th Oct' 2026`, with an optional `HH:mm[:ss]` and `am`/`pm`.
   static final RegExp _named = RegExp(
     r'^(\d{1,2})(?:st|nd|rd|th)?[- /.]?([A-Za-z]{3,9})(?:[\s/.-]*|\x27\s*)(\d{2,4})'
-    r'(?:\s*(?:at|,)?\s*(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(am|pm)?)?$',
+    r'(?:\s*(?:at|,)?\s*(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(am|pm)?(?:\s*(CAT))?)?$',
     caseSensitive: false,
   );
 
   /// Month-first named: `Aug 11, 2026`, `Sep 21, 2026 at 11:20:00`
   static final RegExp _namedMonthFirst = RegExp(
     r'^([A-Za-z]{3,9})\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(\d{2,4})'
-    r'(?:\s*(?:at|,)?\s*(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(am|pm)?)?$',
+    r'(?:\s*(?:at|,)?\s*(\d{1,2}):(\d{2})(?::(\d{2}))?\s*(am|pm)?(?:\s*(CAT))?)?$',
     caseSensitive: false,
   );
 
@@ -681,7 +795,7 @@ class SmsParser {
     if (iso != null) {
       final hasTime = iso.group(4) != null;
       var hour = hasTime ? int.parse(iso.group(4)!) : 0;
-      final meridiem = iso.group(7)?.toLowerCase();
+      final meridiem = iso.group(8)?.toLowerCase();
       if (meridiem == 'pm' && hour != 12) hour += 12;
       if (meridiem == 'am' && hour == 12) hour = 0;
       return _build(
@@ -694,6 +808,7 @@ class SmsParser {
             ? int.parse(iso.group(6)!)
             : 0,
         hasTime: hasTime,
+        offset: _parseOffset(iso.group(7) ?? iso.group(9)),
       );
     }
 
@@ -704,6 +819,7 @@ class SmsParser {
         month: int.tryParse(numeric.group(2)!),
         year: numeric.group(3)!,
         match: numeric,
+        offset: _parseOffset(numeric.group(8)),
       );
     }
 
@@ -726,6 +842,7 @@ class SmsParser {
             ? int.parse(numericShort.group(5)!)
             : 0,
         hasTime: hasTime,
+        offset: _parseOffset(numericShort.group(7)),
       );
     }
 
@@ -736,6 +853,7 @@ class SmsParser {
         month: _months[named.group(2)!.toLowerCase()],
         year: named.group(3)!,
         match: named,
+        offset: _parseOffset(named.group(8)),
       );
     }
 
@@ -746,6 +864,7 @@ class SmsParser {
         month: _months[mFirst.group(1)!.toLowerCase()],
         year: mFirst.group(3)!,
         match: mFirst,
+        offset: _parseOffset(mFirst.group(8)),
       );
     }
 
@@ -759,6 +878,7 @@ class SmsParser {
     required int? month,
     required String year,
     required RegExpMatch match,
+    Duration? offset,
   }) {
     if (month == null) return null;
 
@@ -779,6 +899,7 @@ class SmsParser {
           ? int.parse(match.group(6)!)
           : 0,
       hasTime: hasTime,
+      offset: offset,
     );
   }
 
@@ -792,12 +913,17 @@ class SmsParser {
     required int minute,
     required int second,
     required bool hasTime,
+    Duration? offset,
   }) {
     if (month < 1 || month > 12) return null;
     if (day < 1 || day > 31) return null;
     if (hour > 23 || minute > 59 || second > 59) return null;
     return _Stamp(
-      DateTime(year, month, day, hour, minute, second),
+      offset == null
+          ? DateTime(year, month, day, hour, minute, second)
+          : DateTime.utc(year, month, day, hour, minute, second)
+              .subtract(offset)
+              .toLocal(),
       hasTime: hasTime,
     );
   }

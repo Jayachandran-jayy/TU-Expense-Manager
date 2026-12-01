@@ -9,6 +9,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../../core/models.dart';
 import '../../core/splits.dart';
+import '../../ui_shared/currency_controller.dart';
 import '../../ui_shared/palette.dart';
 import '../database.dart';
 import 'category_picker_sheet.dart';
@@ -384,7 +385,7 @@ class _SplitScreenState extends State<SplitScreen> {
                       decoration: InputDecoration(
                         isDense: true,
                         border: const OutlineInputBorder(),
-                        prefixText: '₹',
+                        prefixText: CurrencyController.instance.profile.symbol,
                         errorText: amtError ? 'Must be > 0' : null,
                       ),
                       onChanged: (_) => _rebalance(editedIndex: index),

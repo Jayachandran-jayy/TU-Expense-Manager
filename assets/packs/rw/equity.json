@@ -1,0 +1,70 @@
+{
+  "id": "rw_equity",
+  "country": "RW",
+  "senders": ["EQUITYBANK"],
+  "keywords": ["received", "successfully sent", "Auth for card"],
+  "templates": [
+    {
+      "id": "equity_card_auth",
+      "direction": "debit",
+      "pattern": "Dear [^,]+,\\s*Auth for card {instrument} Date:\\s*{date}\\s+Amt:\\s*{currency}\\s+{amount}\\s+Details:\\s*{merchant}\\s*\\.\\s*Customer Care:.*",
+      "samples": [
+        {
+          "text": "Dear JOHN, Auth for card 4XXX..XXXX Date:2026-11-16 16:26:41 Amt: USD 20.00 Details:OPENAI *CHATGPT SUBSCR . Customer Care: +250788190000/ +25073736000",
+          "expect": {
+            "amount": 20,
+            "fee": null,
+            "merchant": "OPENAI *CHATGPT SUBSCR",
+            "direction": "debit",
+            "currency": "USD",
+            "ref": "",
+            "date": "2026-11-16T16:26:41"
+          }
+        }
+      ],
+      "negatives": [
+        "Your Equity OTP is 553201. It expires in 5 minutes."
+      ]
+    },
+    {
+      "id": "equity_sent",
+      "direction": "debit",
+      "pattern": "{amount}\\s*{currency} has been successfully sent to {merchant} \\S+\\.\\s*Ref\\.\\s*{ref} on {date}\\..*?\\bTransaction charge RWF\\s*{fee}(?:,\\s*SMS alert charge RWF\\s*{fee_extra})?(?=,|\\s|$).*",
+      "samples": [
+        {
+          "text": "200000.00 RWF has been successfully sent to JOHN DOE 4********1234. Ref. A00000000000 on 06 Nov 2026 at 08:23 CAT. Balance: RWF 5000.75 Transaction charge RWF 200.00, SMS alert charge RWF 4.00",
+          "expect": {
+            "amount": 200000,
+            "fee": 204,
+            "merchant": "JOHN DOE",
+            "direction": "debit",
+            "currency": "RWF",
+            "ref": "A00000000000"
+          }
+        }
+      ]
+    },
+    {
+      "id": "equity_received",
+      "direction": "credit",
+      "pattern": "You have just received {currency}\\s+{amount}\\s+\\d+,\\s*REF\\s+{ref}\\s+{date}\\s+on\\s+{merchant}\\.\\s*Your new balance is.*",
+      "samples": [
+        {
+          "text": "You have just received RWF 205000.00 4000000000000, REF  S0000000 06 Nov 2026 on eKash. Your new balance is RWF 205081.75",
+          "expect": {
+            "amount": 205000,
+            "fee": null,
+            "merchant": "eKash",
+            "direction": "credit",
+            "currency": "RWF",
+            "ref": "S0000000",
+            "date": "2026-11-06"
+          }
+        }
+      ],
+      "negatives": [
+        "Dear JOHN, your account balance is RWF 5000.75 as at 06 Nov 2026."
+      ]
+    }
+  ]
+}

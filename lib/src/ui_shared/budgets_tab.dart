@@ -10,6 +10,8 @@ import 'package:intl/intl.dart';
 
 import '../core/ledger.dart';
 import '../core/models.dart';
+import 'currency_controller.dart';
+import 'formats.dart';
 import 'palette.dart';
 import 'app_icon.dart';
 
@@ -668,14 +670,7 @@ class _ThreeMonthMiniBars extends StatelessWidget {
     );
   }
 
-  String _compactMoney(double val) {
-    if (val >= 100000) {
-      return '₹${(val / 100000).toStringAsFixed(1)}L';
-    } else if (val >= 1000) {
-      return '₹${(val / 1000).toStringAsFixed(1)}k';
-    }
-    return '₹${val.toStringAsFixed(0)}';
-  }
+  String _compactMoney(double val) => appCompactMoney(val);
 }
 
 class _UnbudgetedCategoryTile extends StatelessWidget {
@@ -917,7 +912,7 @@ class _BudgetEditorSheetState extends State<_BudgetEditorSheet> {
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             decoration: InputDecoration(
               labelText: 'Monthly Budget Target',
-              prefixText: '₹ ',
+              prefixText: '${CurrencyController.instance.profile.symbol} ',
               errorText: _error,
               border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
             ),

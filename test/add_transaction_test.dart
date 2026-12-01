@@ -1,8 +1,11 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'package:tu_expense_tracker/src/core/currency.dart';
 import 'package:tu_expense_tracker/src/core/models.dart';
 import 'package:tu_expense_tracker/src/mobile/screens/add_transaction_screen.dart';
 import 'package:tu_expense_tracker/src/ui_shared/app_icon.dart';
+import 'package:tu_expense_tracker/src/ui_shared/currency_controller.dart';
 import 'support/icon_finders.dart';
 
 void main() {
@@ -1272,6 +1275,41 @@ void main() {
       // Bottom save
       expect(find.widgetWithText(FilledButton, 'Add Transaction'),
           findsOneWidget);
+    });
+  });
+
+  group('AddTransactionScreen · currency', () {
+    testWidgets('INR: rupee prefix, amount keeps two decimals', (tester) async {
+      setLargeViewport(tester);
+      await tester.pumpWidget(buildScreen());
+      await tester.pumpAndSettle();
+
+      final amountField = find.byType(TextFormField).first;
+      await tester.enterText(amountField, '12.555');
+      await tester.pump();
+
+      expect(find.text('₹'), findsOneWidget);
+      expect(find.text('12.55'), findsOneWidget);
+    });
+
+    testWidgets('RWF: code prefix, amount takes no decimal point',
+        (tester) async {
+      setLargeViewport(tester);
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+      await CurrencyController.instance
+          .setCurrency(CurrencyProfile.byCode('RWF')!);
+      addTearDown(() => CurrencyController.instance
+          .setCurrency(CurrencyProfile.byCode('INR')!));
+      await tester.pumpWidget(buildScreen());
+      await tester.pumpAndSettle();
+
+      final amountField = find.byType(TextFormField).first;
+      await tester.enterText(amountField, '1500.5');
+      await tester.pump();
+
+      expect(find.text('RWF'), findsOneWidget);
+      expect(find.text('₹'), findsNothing);
+      expect(find.text('1500'), findsOneWidget);
     });
   });
 }

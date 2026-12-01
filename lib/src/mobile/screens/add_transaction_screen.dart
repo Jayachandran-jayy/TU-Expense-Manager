@@ -9,10 +9,15 @@ import '../../core/constants.dart';
 import '../../core/models.dart';
 import '../../core/parser.dart';
 import '../../core/splits.dart';
+import '../../ui_shared/currency_controller.dart';
 import '../../ui_shared/formats.dart';
 import '../../ui_shared/palette.dart';
 import '../database.dart';
 import '../../ui_shared/app_icon.dart';
+
+RegExp _amountPattern(int displayDecimals) => displayDecimals > 0
+    ? RegExp(r'^\d*\.?\d{0,' '$displayDecimals}')
+    : RegExp(r'^\d*');
 
 /// An editable line in the split builder of [AddTransactionScreen].
 class _ManualSplitLine {
@@ -101,7 +106,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
   final TextEditingController _amountController = TextEditingController();
   final TextEditingController _notesController = TextEditingController();
 
-  final NumberFormat _money = appMoneyFormat();
+  NumberFormat get _money => appMoneyFormat();
   final DateFormat _dateFormat = DateFormat('EEE, d MMM yyyy');
   final DateFormat _timeFormat = DateFormat('h:mm a');
 
@@ -577,6 +582,8 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
+    final profile = CurrencyController.instance.profile;
+    final displayDecimals = profile.displayDecimals;
 
     return Scaffold(
       appBar: AppBar(
@@ -651,11 +658,13 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                     const SizedBox(height: 8),
                     TextFormField(
                       controller: _amountController,
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
+                      keyboardType: TextInputType.numberWithOptions(
+                        decimal: displayDecimals > 0,
                       ),
                       inputFormatters: <TextInputFormatter>[
-                        FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}')),
+                        FilteringTextInputFormatter.allow(
+                          _amountPattern(displayDecimals),
+                        ),
                       ],
                       autofocus: true,
                       style: theme.textTheme.headlineMedium?.copyWith(
@@ -668,7 +677,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                         prefixIcon: Padding(
                           padding: const EdgeInsets.only(left: 20, right: 12),
                           child: Text(
-                            '₹',
+                            profile.symbol,
                             style: theme.textTheme.headlineMedium?.copyWith(
                               fontWeight: FontWeight.bold,
                               color: colorScheme.primary,
@@ -680,7 +689,7 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
                           minHeight: 0,
                         ),
                         border: InputBorder.none,
-                        hintText: '0.00',
+                        hintText: displayDecimals > 0 ? '0.00' : '0',
                         hintStyle: theme.textTheme.headlineMedium?.copyWith(
                           color: colorScheme.outline.withValues(alpha: 0.5),
                         ),
@@ -1042,6 +1051,8 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
 
   Widget _buildSplitRow(int index, ThemeData theme, ColorScheme colorScheme) {
     final line = _splitLines[index];
+    final profile = CurrencyController.instance.profile;
+    final displayDecimals = profile.displayDecimals;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
@@ -1101,15 +1112,22 @@ class _AddTransactionScreenState extends State<AddTransactionScreen> {
             flex: 2,
             child: TextField(
               controller: line.controller,
-              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              keyboardType: TextInputType.numberWithOptions(
+                decimal: displayDecimals > 0,
+              ),
               inputFormatters: <TextInputFormatter>[
-                FilteringTextInputFormatter.allow(RegExp(r'^\d*\.?\d{0,2}')),
+                FilteringTextInputFormatter.allow(
+                  _amountPattern(displayDecimals),
+                ),
               ],
-              decoration: const InputDecoration(
+              decoration: InputDecoration(
                 isDense: true,
-                prefixText: '₹',
-                border: OutlineInputBorder(),
-                contentPadding: EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+                prefixText: profile.symbol,
+                border: const OutlineInputBorder(),
+                contentPadding: const EdgeInsets.symmetric(
+                  horizontal: 8,
+                  vertical: 8,
+                ),
               ),
               onChanged: (_) => _rebalanceSplits(editedIndex: index),
             ),

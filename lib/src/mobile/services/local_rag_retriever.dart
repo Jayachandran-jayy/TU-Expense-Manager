@@ -9,6 +9,7 @@ import 'dart:convert';
 import 'dart:io';
 
 import '../../core/rag_exemplars.dart';
+import '../../ui_shared/currency_controller.dart';
 import '../database.dart';
 
 class LocalRagRetriever {
@@ -16,18 +17,21 @@ class LocalRagRetriever {
 
   static final LocalRagRetriever instance = LocalRagRetriever._();
 
-  static const String baseSystemInstructions =
+  static String get baseSystemInstructions {
+    final String code = CurrencyController.instance.profile.code;
+    return
       'You are an expert bank transaction parser. Extract transaction details from the bank notification (SMS or email) into JSON format.\n'
       'Output ONLY a single valid JSON object with the following keys:\n'
       '"is_transaction": true or false,\n'
       '"type": "debit" if money was sent, spent, debited, paid, withdrawn, or transferred out; "credit" if money was received, credited, deposited, or refunded,\n'
       '"amount": numeric amount (e.g. 90.0) or null,\n'
-      '"currency": "INR",\n'
+      '"currency": the currency code named in the message, or "$code" if none,\n'
       '"merchant": recipient, payee, or vendor name or null,\n'
       '"account": card number or account number (e.g. "4668") or null,\n'
       '"reference": RRN, UTR, or UPI reference number or null,\n'
       '"date": transaction date (YYYY-MM-DD) or null\n'
       'Do not include any explanation or thoughts. Output pure JSON only.';
+  }
 
   /// Constructs an augmented prompt with retrieved exemplars and known context.
   Future<String> buildAugmentedSystemPrompt(

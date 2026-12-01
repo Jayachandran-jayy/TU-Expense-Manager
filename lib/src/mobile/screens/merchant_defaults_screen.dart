@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../../core/constants.dart';
 import '../../core/models.dart';
+import '../../ui_shared/formats.dart';
 import '../../ui_shared/palette.dart';
 import '../database.dart';
 import 'category_picker_sheet.dart';
@@ -25,8 +26,7 @@ class MerchantDefaultsScreen extends StatefulWidget {
 }
 
 class _MerchantDefaultsScreenState extends State<MerchantDefaultsScreen> {
-  final NumberFormat _money =
-      NumberFormat.currency(locale: 'en_IN', symbol: '₹', decimalDigits: 0);
+  NumberFormat get _money => appMoneyFormat(decimalDigits: 0);
 
   List<MerchantSummary> _merchants = <MerchantSummary>[];
   List<ExpenseCategory> _categories = <ExpenseCategory>[];

@@ -6,6 +6,7 @@
 library;
 
 import 'constants.dart';
+import 'currency.dart';
 
 /// The marker that says a backup is one of ours. A file without it is somebody
 /// else's spreadsheet, or somebody else's JSON, and is refused rather than
@@ -39,6 +40,7 @@ Map<String, String> buildBackupMeta({
   required int merchantDefaults,
   required int nameAliases,
   required int deleted,
+  String? currency,
 }) =>
     <String, String>{
       'format': kBackupFormat,
@@ -53,6 +55,7 @@ Map<String, String> buildBackupMeta({
       'merchant_defaults': '$merchantDefaults',
       'name_aliases': '$nameAliases',
       'deleted': '$deleted',
+      'currency': ?currency,
     };
 
 /// A backup that cannot be read at all — not the wrong contents, but the wrong
@@ -111,4 +114,6 @@ class BackupData {
 
   int? get formatVersion => int.tryParse(meta['format_version'] ?? '');
   int? get schemaVersion => int.tryParse(meta['schema_version'] ?? '');
+  CurrencyProfile? get currency =>
+      CurrencyProfile.byCode(meta['currency'] ?? '');
 }

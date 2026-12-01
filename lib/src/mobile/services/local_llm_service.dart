@@ -15,9 +15,11 @@ import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
 import 'package:llama_flutter_android/llama_flutter_android.dart';
 
+import '../../core/currency.dart';
 import '../../core/email_parser.dart';
 import '../../core/ledger_prefs.dart';
 import '../../core/parser.dart';
+import '../../ui_shared/currency_controller.dart';
 import 'local_rag_retriever.dart';
 
 class LocalLlmService {
@@ -323,6 +325,14 @@ class LocalLlmService {
 
       final bool isTransaction = decoded['is_transaction'] == true;
       if (!isTransaction) return null;
+
+      // #17: a known currency other than the app's goes to Unadded SMS.
+      // Unknown spellings ("Rs", "₹") pass, as they did before.
+      final String? currency =
+          CurrencyProfile.bySpelling(decoded['currency']?.toString() ?? '')?.code;
+      if (currency != null && currency != CurrencyController.instance.profile.code) {
+        return null;
+      }
 
       final dynamic rawAmount = decoded['amount'];
       double? amount;

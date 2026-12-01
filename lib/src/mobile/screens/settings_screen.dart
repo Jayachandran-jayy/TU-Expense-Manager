@@ -14,7 +14,9 @@ import '../../core/aliases.dart';
 import '../../core/backup_data.dart';
 import '../../core/backup_validate.dart';
 import '../../core/constants.dart';
+import '../../core/currency.dart';
 import '../../core/ledger_prefs.dart';
+import '../../ui_shared/currency_controller.dart';
 import '../../ui_shared/loading_dialog.dart';
 import '../../ui_shared/theme_controller.dart';
 import '../../ui_shared/theme_models.dart';
@@ -675,6 +677,75 @@ class _SettingsScreenState extends State<SettingsScreen> {
     }
   }
 
+  Future<void> _pickCurrency() async {
+    final controller = CurrencyController.instance;
+    String query = '';
+    final CurrencyProfile? chosen = await showDialog<CurrencyProfile>(
+      context: context,
+      builder: (dialogContext) => StatefulBuilder(
+        builder: (context, setDialogState) => AlertDialog(
+          title: const Text('Choose currency'),
+          scrollable: true,
+          content: SizedBox(
+            width: 320,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                TextField(
+                  decoration: const InputDecoration(
+                    hintText: 'Search currencies',
+                  ),
+                  onChanged: (value) =>
+                      setDialogState(() => query = value.trim().toLowerCase()),
+                ),
+                for (final profile in CurrencyProfile.all)
+                  if (profile.code.toLowerCase().contains(query) ||
+                      profile.symbol.toLowerCase().contains(query))
+                    ListTile(
+                      title: Text(profile.code),
+                      subtitle: Text(profile.symbol),
+                      selected: profile.code == controller.profile.code,
+                      trailing: profile.code == controller.profile.code
+                          ? const AppIcon(HugeIcons.strokeRoundedTick02)
+                          : null,
+                      onTap: () => Navigator.pop(dialogContext, profile),
+                    ),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+    if (!mounted || chosen == null || chosen.code == controller.profile.code) {
+      return;
+    }
+
+    final int transactionCount =
+        (await AppDatabase.instance.transactions()).length;
+    if (!mounted) return;
+    final bool? confirmed = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Switch currency?'),
+        content: Text(
+          'Your $transactionCount transactions and budgets will be shown in '
+          '${chosen.code}. Amounts are not converted.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text('Switch'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) await controller.setCurrency(chosen);
+  }
+
   /// Asks how often, from a short list rather than a number field.
   Future<void> _editAutoMinutes() async {
     final int? chosen = await showDialog<int>(
@@ -1114,6 +1185,22 @@ class _SettingsScreenState extends State<SettingsScreen> {
               ),
               const Divider(height: 32),
               SettingsHeader('Preferences'),
+              ListenableBuilder(
+                listenable: CurrencyController.instance,
+                builder: (context, _) {
+                  final profile = CurrencyController.instance.profile;
+                  return ListTile(
+                    leading: const AppIcon(HugeIcons.strokeRoundedMoney03),
+                    title: const Text('Currency'),
+                    subtitle: Text('${profile.code} (${profile.symbol})'),
+                    trailing: const AppIcon(
+                      HugeIcons.strokeRoundedArrowRight01,
+                    ),
+                    onTap: _pickCurrency,
+                  );
+                },
+              ),
+              const Divider(height: 16),
               SwitchListTile(
                 value: _appLock,
                 onChanged: _setAppLock,

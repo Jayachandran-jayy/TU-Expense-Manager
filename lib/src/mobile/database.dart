@@ -17,6 +17,7 @@ import '../core/ledger.dart';
 import '../core/models.dart';
 import '../core/parser.dart';
 import '../core/splits.dart';
+import '../ui_shared/currency_controller.dart';
 import '../ui_shared/palette.dart';
 
 class AppDatabase {
@@ -30,6 +31,7 @@ class AppDatabase {
   static const int schemaVersion = kSchemaVersion;
 
   static const String uncategorized = kUncategorized;
+  static const String _feesCategory = 'Fees';
   static const List<String> _defaultCategories = <String>[
     uncategorized, // inserted first so it always lands on id = 1
     'Grocery',
@@ -1263,6 +1265,7 @@ class AppDatabase {
     return false;
   }
 
+  /// Inserts a separate debit in Fees when the new transaction has a positive fee.
   Future<int> insertParsed(ParsedSms sms) async {
     final bool duplicateOrDeleted = await isDuplicateOrDeleted(sms);
     if (duplicateOrDeleted) return 0;
@@ -1286,30 +1289,65 @@ class AppDatabase {
         ? mapping.first['category_id'] as int
         : await uncategorizedId();
 
-    final id = await db.insert(
-      'transactions',
-      <String, Object?>{
-        'amount': sms.amount,
-        'payment_type': sms.paymentType,
-        'merchant': sms.merchant,
-        'date': sms.date.millisecondsSinceEpoch,
-        'category_id': categoryId,
-        'direction': sms.direction.name,
-        'reference': sms.reference,
-        'note': '',
-      },
-      conflictAlgorithm: ConflictAlgorithm.ignore,
-    );
-
-    if (id > 0 && sms.paymentType.isNotEmpty && sms.paymentType != 'Unknown') {
-      await db.insert(
-        'payment_methods',
-        <String, Object?>{'name': sms.paymentType},
+    return db.transaction<int>((txn) async {
+      final id = await txn.insert(
+        'transactions',
+        <String, Object?>{
+          'amount': sms.amount,
+          'payment_type': sms.paymentType,
+          'merchant': sms.merchant,
+          'date': sms.date.millisecondsSinceEpoch,
+          'category_id': categoryId,
+          'direction': sms.direction.name,
+          'reference': sms.reference,
+          'note': '',
+        },
         conflictAlgorithm: ConflictAlgorithm.ignore,
       );
-    }
 
-    return id;
+      if (id > 0 && sms.paymentType.isNotEmpty && sms.paymentType != 'Unknown') {
+        await txn.insert(
+          'payment_methods',
+          <String, Object?>{'name': sms.paymentType},
+          conflictAlgorithm: ConflictAlgorithm.ignore,
+        );
+      }
+
+      final fee = sms.fee ?? 0;
+      if (id > 0 && fee > 0) {
+        await txn.insert(
+          'categories',
+          <String, Object?>{
+            'name': _feesCategory,
+            'icon': categoryEmoji(_feesCategory),
+          },
+          conflictAlgorithm: ConflictAlgorithm.ignore,
+        );
+        final categories = await txn.query(
+          'categories',
+          columns: <String>['id'],
+          where: 'name = ?',
+          whereArgs: <Object?>[_feesCategory],
+          limit: 1,
+        );
+        await txn.insert(
+          'transactions',
+          <String, Object?>{
+            'amount': fee,
+            'payment_type': sms.paymentType,
+            'merchant': sms.merchant,
+            'date': sms.date.millisecondsSinceEpoch,
+            'category_id': categories.first['id'] as int,
+            'direction': 'debit',
+            'reference': '${sms.reference}:fee',
+            'note': '',
+          },
+          conflictAlgorithm: ConflictAlgorithm.ignore,
+        );
+      }
+
+      return id;
+    });
   }
 
   /// Inserts a transaction created by hand — for cash entries and manual logging.
@@ -1950,6 +1988,7 @@ class AppDatabase {
         merchantDefaults: merchantMappings.length,
         nameAliases: aliases.length,
         deleted: deleted.length,
+        currency: CurrencyController.instance.profile.code,
       ),
     );
   }
@@ -2027,6 +2066,8 @@ class AppDatabase {
     // away. Left stale, every later categorisation would point at whatever row
     // now happens to hold that id.
     _uncategorizedId = null;
+    final c = data.currency;
+    if (c != null) await CurrencyController.instance.setCurrency(c);
   }
   Future<List<UnaddedSms>> unaddedSms() async {
     final List<Map<String, Object?>> rows =

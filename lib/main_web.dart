@@ -11,6 +11,7 @@ library;
 
 import 'package:flutter/material.dart';
 
+import 'src/ui_shared/currency_controller.dart';
 import 'src/ui_shared/theme_controller.dart';
 import 'src/web/api_client.dart';
 import 'src/web/login_screen.dart';
@@ -20,6 +21,7 @@ import 'src/web/web_shell.dart';
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
   await ThemeController.instance.load();
+  await CurrencyController.instance.load();
   runApp(const WebApp());
 }
 

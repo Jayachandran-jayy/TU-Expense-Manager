@@ -50,7 +50,7 @@ class _ScanReviewScreenState extends State<ScanReviewScreen> {
   late final List<CandidateTransaction> _candidates =
       List<CandidateTransaction>.from(widget.candidates);
 
-  final NumberFormat _money = appMoneyFormat();
+  NumberFormat get _money => appMoneyFormat();
   final DateFormat _dateFormat = DateFormat('d MMM yyyy, h:mm a');
   final DateFormat _dateOnlyFormat = DateFormat('d MMM yyyy');
   bool _isSaving = false;

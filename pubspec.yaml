@@ -83,6 +83,7 @@ flutter:
 
   assets:
     - assets/icon/
+    - assets/packs/rw/
 
   # Outfit, SIL Open Font License (assets/fonts/OFL.txt).
   fonts:

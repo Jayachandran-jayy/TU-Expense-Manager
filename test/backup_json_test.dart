@@ -14,7 +14,7 @@ import 'package:tu_expense_tracker/main.dart';
 /// `jsonEncode` as `1200.0` but comes back as an `int` from anything that
 /// re-serialises it, and it is the exact shape of the bug this codec exists to
 /// prevent.
-BackupData sample() => BackupData(
+BackupData sample({String? currency}) => BackupData(
       categories: <Map<String, Object?>>[
         <String, Object?>{'id': 1, 'name': kUncategorized},
         <String, Object?>{'id': 2, 'name': 'Grocery'},
@@ -100,6 +100,7 @@ BackupData sample() => BackupData(
         merchantDefaults: 1,
         nameAliases: 1,
         deleted: 1,
+        currency: currency,
       ),
     );
 
@@ -320,6 +321,17 @@ void main() {
   });
 
   group('meta', () {
+    test('round-trips optional currency metadata', () {
+      final BackupData out = roundTrip(sample(currency: 'RWF'));
+      expect(out.meta['currency'], 'RWF');
+      expect(out.currency?.code, 'RWF');
+
+      final BackupData legacy = roundTrip(sample());
+      expect(legacy.meta, isNot(contains('currency')));
+      expect(legacy.currency, isNull);
+      expect(roundTrip(sample(currency: 'XYZ')).currency, isNull);
+    });
+
     test('a numeric format_version in meta still parses', () {
       final BackupData out = decodeBackupJson(
         '{"format":"$kBackupFormat","meta":{"format_version":1,'

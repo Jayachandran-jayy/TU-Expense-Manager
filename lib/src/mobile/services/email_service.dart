@@ -4,6 +4,8 @@ import 'package:enough_mail/enough_mail.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../core/email_parser.dart';
+import '../../core/parser.dart';
+import '../../ui_shared/formats.dart';
 
 /// Represents a single fetched email candidate for transaction parsing.
 class EmailMessageItem {
@@ -31,7 +33,7 @@ class EmailMessageItem {
 
   String get previewSnippet {
     if (parsed != null) {
-      return '${parsed!.isCredit ? "+" : "-"} ₹${parsed!.amount.toStringAsFixed(2)} · ${parsed!.merchant} · ${parsed!.paymentType}';
+      return '${parsed!.isCredit ? "+" : "-"} ${appMoneyFormat().format(parsed!.amount)} · ${parsed!.merchant} · ${parsed!.paymentType}';
     }
     final clean = body.replaceAll(RegExp(r'\s+'), ' ').trim();
     return clean.length > 90 ? '${clean.substring(0, 90)}...' : clean;
@@ -168,16 +170,10 @@ class EnoughMailClientAdapter implements EmailClientAdapter {
 
   static bool _matchesBankKeywords(String subject, String from, String body) {
     final lower = '$subject $from $body'.toLowerCase();
-    return lower.contains('spent') ||
-        lower.contains('debited') ||
-        lower.contains('credited') ||
+    return SmsParser.looksLikeTransaction('$subject $from $body') ||
         lower.contains('received') ||
         lower.contains('transaction') ||
-        lower.contains('txn') ||
         lower.contains('alert') ||
-        lower.contains('inr') ||
-        lower.contains('rs.') ||
-        lower.contains('₹') ||
         lower.contains('credit card') ||
         lower.contains('debit card') ||
         lower.contains('purchase') ||

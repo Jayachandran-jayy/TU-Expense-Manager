@@ -10,6 +10,8 @@ library;
 import 'package:flutter/widgets.dart';
 
 import 'src/mobile/home_shell.dart';
+import 'src/mobile/sms_pack_loader.dart';
+import 'src/ui_shared/currency_controller.dart';
 import 'src/ui_shared/theme_controller.dart';
 
 export 'src/core/aliases.dart';
@@ -17,6 +19,7 @@ export 'src/core/backup_data.dart';
 export 'src/core/backup_json.dart';
 export 'src/core/backup_validate.dart';
 export 'src/core/constants.dart';
+export 'src/core/currency_prefs.dart';
 export 'src/core/edits.dart';
 export 'src/core/ledger.dart';
 export 'src/core/ledger_view.dart';
@@ -52,6 +55,7 @@ export 'src/mobile/sync_prefs.dart';
 export 'src/mobile/update_service.dart';
 export 'src/mobile/widgets/server_backups_sheet.dart';
 export 'src/ui_shared/connection_dot.dart';
+export 'src/ui_shared/currency_controller.dart';
 export 'src/ui_shared/dashboard_tab.dart';
 export 'src/ui_shared/formats.dart';
 export 'src/ui_shared/palette.dart';
@@ -60,8 +64,14 @@ export 'src/ui_shared/theme.dart';
 export 'src/ui_shared/theme_controller.dart';
 export 'src/ui_shared/theme_models.dart';
 export 'src/ui_shared/transactions_tab.dart';
+
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  await ThemeController.instance.load();
+  await Future.wait([
+    ThemeController.instance.load(),
+    CurrencyController.instance.load(),
+    loadSmsPacks(),
+  ]);
+  bindSmsRegion(CurrencyController.instance);
   runApp(const TuExpenseTrackerApp());
 }

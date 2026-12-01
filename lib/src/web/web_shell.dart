@@ -22,6 +22,7 @@ import 'dart:math';
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 
+import '../core/currency.dart';
 import '../core/edits.dart';
 import '../core/ledger.dart';
 import '../core/ledger_prefs.dart';
@@ -33,6 +34,7 @@ import '../core/snapshot_store.dart';
 import '../core/splits.dart';
 import '../ui_shared/budgets_tab.dart';
 import '../ui_shared/connection_dot.dart';
+import '../ui_shared/currency_controller.dart';
 import '../ui_shared/dashboard_tab.dart';
 import '../ui_shared/formats.dart';
 import '../ui_shared/theme_controller.dart';
@@ -70,7 +72,7 @@ class WebShell extends StatefulWidget {
 enum _Tab { dashboard, transactions, budgets }
 
 class _WebShellState extends State<WebShell> {
-  final NumberFormat _money = appMoneyFormat();
+  NumberFormat get _money => appMoneyFormat();
   final DateFormat _dateFormat = appDateFormat();
   final DateFormat _syncedFormat = DateFormat('d MMM yyyy, h:mm a');
 
@@ -114,6 +116,7 @@ class _WebShellState extends State<WebShell> {
   @override
   void initState() {
     super.initState();
+    CurrencyController.instance.addListener(_onCurrencyChanged);
     _filters = LedgerFilters(months: <YearMonth>{_currentMonth});
     _load();
     unawaited(_loadVersion());
@@ -126,8 +129,13 @@ class _WebShellState extends State<WebShell> {
 
   @override
   void dispose() {
+    CurrencyController.instance.removeListener(_onCurrencyChanged);
     _poll?.cancel();
     super.dispose();
+  }
+
+  void _onCurrencyChanged() {
+    if (mounted) setState(() {});
   }
 
   Future<void> _loadVersion() async {
@@ -248,6 +256,11 @@ class _WebShellState extends State<WebShell> {
       _filters = _filters.copyWith(includeCredits: trackReceived);
       _loading = false;
     });
+    final CurrencyProfile? currency =
+        CurrencyProfile.byCode(snapshot.value!.meta['currency'] ?? 'INR');
+    if (currency != null) {
+      unawaited(CurrencyController.instance.setCurrency(currency));
+    }
   }
 
   void _fail(String message) {

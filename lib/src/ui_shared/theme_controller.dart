@@ -45,10 +45,12 @@ class ThemePrefs {
     if (raw != null) return AppIconPack.fromName(raw);
     // Nothing saved. Emojis were the default before the outlined icons, and
     // they are the only pack that shows a category's custom emoji, so an
-    // existing install (any other setting saved) stays on them. The choice
+    // existing install (ignoring 'currency.code') stays on them. The choice
     // is saved so it holds once this install has settings of its own.
     final AppIconPack pack =
-        prefs.getKeys().isEmpty ? AppIconPack.outlined : AppIconPack.emojis;
+        prefs.getKeys().difference(const <String>{'currency.code'}).isEmpty
+        ? AppIconPack.outlined
+        : AppIconPack.emojis;
     await prefs.setString(_iconPackKey, pack.name);
     return pack;
   }

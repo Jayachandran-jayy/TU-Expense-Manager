@@ -1,14 +1,17 @@
 /// Deterministic, zero-dependency PII sanitizer for bank SMS and transaction alerts.
 ///
 /// Automatically scrubs and masks sensitive personal data before any community contribution:
-/// - Account numbers & card numbers
+/// - Account IDs, account numbers, and card numbers
 /// - Account balances & credit limits
 /// - Reference, UTR, and RRN tracking numbers
-/// - Phone numbers, emails, and OTP verification codes
+/// - Phone numbers (including partly starred numbers), emails, and OTPs
+/// - Names in greetings and sender or recipient fields
 ///
 /// Preserves transactional signals (amount, merchant keyword, transaction direction,
 /// bank keywords, and date syntax) so the SMS can be used for RAG exemplars and model training.
 library;
+
+import 'currency.dart';
 
 class SanitizedResult {
   final String originalText;
@@ -46,7 +49,43 @@ class PiiSanitizer {
     int count = 0;
     final Set<String> entities = <String>{};
 
-    // 1. Scrub OTPs first to avoid digits being caught by account / balance matchers.
+    // 0a. Scrub names before other steps alter the surrounding text.
+    const String nameWord = r"[A-Za-z][A-Za-z'-]*";
+    const String name = '$nameWord(?: $nameWord){0,3}';
+    final RegExp nameRegex = RegExp(
+      '(\\b(?:to|from) )$name(?= \\()'
+      '|(\\bto )$name(?:( [0-9]{6,8})(?= was completed\\b)|(?= at Airtel\\b))'
+      '|(\\bsent to )$name(?= [0-9]*\\*{3,}[0-9]{2,})'
+      // Skip placeholders and the introductory "sender:" before a Sender field.
+      r'|(\bSender:(?! ?(?:\[|Sender:)) ?)[^,.]+'
+      r'|(\bDear )[A-Za-z]+\b',
+      caseSensitive: false,
+    );
+    if (nameRegex.hasMatch(text)) {
+      text = text.replaceAllMapped(nameRegex, (Match m) {
+        final String prefix =
+            m.group(1) ?? m.group(2) ?? m.group(4) ?? m.group(5) ?? m.group(6)!;
+        final bool hasMerchantCode = m.group(3) != null;
+        count += hasMerchantCode ? 2 : 1;
+        entities.add('Name');
+        return '$prefix[NAME]${hasMerchantCode ? ' [MASKED]' : ''}';
+      });
+    }
+
+    // 0. Scrub Account IDs before their values can match other patterns.
+    final RegExp acctIdRegex = RegExp(
+      r'\bacctid\s*:\s*[A-Za-z0-9]+',
+      caseSensitive: false,
+    );
+    if (acctIdRegex.hasMatch(text)) {
+      text = text.replaceAllMapped(acctIdRegex, (Match m) {
+        count++;
+        entities.add('Account ID');
+        return 'AcctId:[MASKED]';
+      });
+    }
+
+    // 1. Scrub OTPs before broader account and balance matchers.
     final RegExp otpRegex = RegExp(
       r'\b(?:otp|one\s*time\s*password|verification\s*code|secret\s*code)(?:[\s:]+|is\s*)+([0-9]{4,8})\b',
       caseSensitive: false,
@@ -63,16 +102,17 @@ class PiiSanitizer {
 
     // 2. Scrub Balances and Available Limits
     final RegExp balanceRegex = RegExp(
-      r'\b(?:(?:avl|avail|available|total|ledger|clear|effective|acct|a/c)?\s*(?:bal|balance|limit)|bal\s*is|avl\s*lmt)[\s:]*(?:rs\.?|inr|₹)?\s*([0-9,]+(?:\.[0-9]{1,2})?)',
+      r'(\b(?:(?:avl|avail|available|total|ledger|clear|effective|acct|a/c)?\s*'
+      r'(?:bal|balance|limit)|avl\s*lmt)[\s:]*(?:is[\s:]*)?'
+      '(?:${CurrencyProfile.allSpellingsPattern})?'
+      r'\s*)[0-9,]+(?:\.[0-9]{1,2})?',
       caseSensitive: false,
     );
     if (balanceRegex.hasMatch(text)) {
       text = text.replaceAllMapped(balanceRegex, (Match m) {
         count++;
         entities.add('Account Balance');
-        final String full = m.group(0)!;
-        final String numVal = m.group(1)!;
-        return full.replaceFirst(numVal, '[MASKED]');
+        return '${m.group(1)}[MASKED]';
       });
     }
 
@@ -136,6 +176,18 @@ class PiiSanitizer {
       });
     }
 
+    // 5b. Scrub Rwandan Phone Numbers.
+    final RegExp rwPhoneRegex = RegExp(
+      r'(?<![0-9])(?:\+?250[0-9]{8,9}|07[0-9]{8})(?![0-9])',
+    );
+    if (rwPhoneRegex.hasMatch(text)) {
+      text = text.replaceAllMapped(rwPhoneRegex, (Match m) {
+        count++;
+        entities.add('Phone Number');
+        return '[PHONE]';
+      });
+    }
+
     // 6. Scrub Account Numbers & Card Numbers with preceding keywords
     final RegExp acctKeywordRegex = RegExp(
       r'\b(?:a/c|acc\.?|acct|account|card|credit\s*card|debit\s*card)\s*(?:no\.?|num|number|ending|end)?[\s#:*]*(?:[xX*]+)?([0-9]{4,16})\b',
@@ -152,7 +204,17 @@ class PiiSanitizer {
       });
     }
 
-    // 6b. Scrub Australian BSB numbers (e.g. BSB 062-000)
+    // 6b. Scrub Partly Starred Numbers after account and card keywords.
+    final RegExp starredRegex = RegExp(r'[0-9]*\*{3,}[0-9]{2,}');
+    if (starredRegex.hasMatch(text)) {
+      text = text.replaceAllMapped(starredRegex, (Match m) {
+        count++;
+        entities.add('Account / Card Number');
+        return '[MASKED]';
+      });
+    }
+
+    // 6c. Scrub Australian BSB numbers (e.g. BSB 062-000)
     final RegExp bsbRegex = RegExp(
       r'\bbsb[\s:#-]*[0-9]{3}-?[0-9]{3}\b',
       caseSensitive: false,
