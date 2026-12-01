@@ -153,11 +153,14 @@ class _UndoToastState extends State<UndoToast> {
             Positioned(
               left: 0,
               right: 0,
-              bottom: 0,
-              child: _UndoToastCard(
-                key: ValueKey<_UndoToastEntry>(_controller._active!),
-                entry: _controller._active!,
-                controller: _controller,
+              top: 0,
+              child: SafeArea(
+                bottom: false,
+                child: _UndoToastCard(
+                  key: ValueKey<_UndoToastEntry>(_controller._active!),
+                  entry: _controller._active!,
+                  controller: _controller,
+                ),
               ),
             ),
         ],
@@ -261,6 +264,16 @@ class _UndoToastCardState extends State<_UndoToastCard>
     }
   }
 
+  void _dismissImmediately() {
+    if (_dismissing) return;
+    _dismissing = true;
+    _autoTimer?.cancel();
+    _progress.stop();
+    if (mounted) {
+      widget.controller._onHidden();
+    }
+  }
+
   Future<void> _onUndo() async {
     _autoTimer?.cancel();
     await widget.entry.onUndo();
@@ -281,11 +294,15 @@ class _UndoToastCardState extends State<_UndoToastCard>
       opacity: _fade,
       child: ScaleTransition(
         scale: _scale,
-        alignment: Alignment.bottomCenter,
-        child: Padding(
-          // Sits 8 dp above the bottom nav bar and has 12 dp side margins.
-          padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-          child: Material(
+        alignment: Alignment.topCenter,
+        child: Dismissible(
+          key: ValueKey<_UndoToastEntry>(widget.entry),
+          direction: DismissDirection.up,
+          onDismissed: (_) => _dismissImmediately(),
+          child: Padding(
+            // Sits 8 dp below the top edge/app bar and has 12 dp side margins.
+            padding: const EdgeInsets.fromLTRB(12, 8, 12, 0),
+            child: Material(
             color: bgColor,
             borderRadius: BorderRadius.circular(16),
             elevation: 6,
@@ -356,6 +373,7 @@ class _UndoToastCardState extends State<_UndoToastCard>
               ],
             ),
           ),
+        ),
         ),
       ),
     );
