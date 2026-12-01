@@ -52,7 +52,8 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
   }
 
   static bool _isFallback(CategoryUsage usage) =>
-      usage.category.name == kUncategorized;
+      usage.category.name == kUncategorized ||
+      usage.category.name.toLowerCase() == kTransfersCategory.toLowerCase();
 
   Future<void> _add() async {
     final _CategoryFormResult? result =
@@ -167,7 +168,7 @@ class _CategoriesScreenState extends State<CategoriesScreen> {
       if (usage.merchantDefaultCount > 0)
         'default for ${usage.merchantDefaultCount} '
             'merchant${usage.merchantDefaultCount == 1 ? '' : 's'}',
-      if (_isFallback(usage)) 'the fallback, so it stays',
+      if (usage.category.name == kUncategorized) 'the fallback, so it stays',
     ].join(' · ');
   }
 

@@ -109,6 +109,10 @@ class LedgerEntry {
       lines.fold<double>(0, (double sum, TxnSplit l) => sum + l.amount);
 }
 
+/// Whether [line] is an own-account transfer, which no total counts.
+bool isTransferLine(TxnSplit line) =>
+    line.categoryName.toLowerCase() == kTransfersCategory.toLowerCase();
+
 /// Everything the ledger can be narrowed by — a period, three facets and a
 /// search term — as one value.
 ///
@@ -295,6 +299,7 @@ Map<CategoryIdentity, double> spendByCategory(List<LedgerEntry> entries) {
   for (final LedgerEntry entry in entries) {
     if (entry.txn.isCredit) continue;
     for (final TxnSplit line in entry.lines) {
+      if (isTransferLine(line)) continue;
       final key = CategoryIdentity(line.categoryName, line.categoryColor);
       byCategory[key] = (byCategory[key] ?? 0) + line.amount;
     }
@@ -322,8 +327,8 @@ Map<YearMonth, Map<CategoryIdentity, double>> spendByCategoryPerMonth(
 
 /// Spend by day-of-month, per month — what the trend chart plots.
 ///
-/// Same rule as [spendByCategory]: credits are left out. The inner key is the
-/// day of month (1–31), not a `DateTime`, so a trend line can be drawn
+/// Same rule as [spendByCategory]: credits and transfers are left out. The inner
+/// key is the day of month (1–31), not a `DateTime`, so a trend line can be drawn
 /// against a fixed day axis independent of which months were picked, and two
 /// months can share an axis without their calendar dates lining up.
 Map<YearMonth, Map<int, double>> spendByDayPerMonth(
@@ -333,11 +338,16 @@ Map<YearMonth, Map<int, double>> spendByDayPerMonth(
       <YearMonth, Map<int, double>>{};
   for (final LedgerEntry entry in entries) {
     if (entry.txn.isCredit) continue;
+    final Iterable<TxnSplit> lines =
+        entry.lines.where((TxnSplit line) => !isTransferLine(line));
+    if (lines.isEmpty) continue;
+    final double amount =
+        lines.fold<double>(0, (double sum, TxnSplit line) => sum + line.amount);
     final YearMonth month = YearMonth.fromDate(entry.txn.date);
     final Map<int, double> byDay =
         byMonth.putIfAbsent(month, () => <int, double>{});
     final int day = entry.txn.date.day;
-    byDay[day] = (byDay[day] ?? 0) + entry.amount;
+    byDay[day] = (byDay[day] ?? 0) + amount;
   }
   return byMonth;
 }
@@ -346,17 +356,21 @@ Map<YearMonth, Map<int, double>> spendByDayPerMonth(
 /// charts on the same screen cannot disagree about the totals.
 ///
 /// Adds the *entry* amount, which under a category filter is only the part that
-/// matched — the same rule the summary header has always followed.
+/// matched — the same rule the summary header has always followed — minus any
+/// line filed under [kTransfersCategory].
 ({double spent, double received, int count}) periodTotals(
   List<LedgerEntry> entries,
 ) {
   var spent = 0.0;
   var received = 0.0;
   for (final LedgerEntry entry in entries) {
+    final double amount = entry.lines
+        .where((TxnSplit line) => !isTransferLine(line))
+        .fold<double>(0, (double sum, TxnSplit line) => sum + line.amount);
     if (entry.txn.isCredit) {
-      received += entry.amount;
+      received += amount;
     } else {
-      spent += entry.amount;
+      spent += amount;
     }
   }
   return (spent: spent, received: received, count: entries.length);
@@ -789,6 +803,7 @@ BudgetReport deriveBudgetReport({
     if (!lookbackSet.contains(ym)) continue;
     final Map<int, double> monthMap = spendByMonthAndCategory[ym]!;
     for (final TxnSplit line in entry.lines) {
+      if (isTransferLine(line)) continue;
       monthMap[line.categoryId] =
           (monthMap[line.categoryId] ?? 0.0) + line.amount;
     }
@@ -802,6 +817,9 @@ BudgetReport deriveBudgetReport({
   double totalSpentOnBudgeted = 0.0;
 
   for (final ExpenseCategory category in categories) {
+    if (category.name.toLowerCase() == kTransfersCategory.toLowerCase()) {
+      continue;
+    }
     final Map<YearMonth, double> monthSpends = <YearMonth, double>{
       for (final YearMonth m in lookback)
         m: spendByMonthAndCategory[m]?[category.id] ?? 0.0,

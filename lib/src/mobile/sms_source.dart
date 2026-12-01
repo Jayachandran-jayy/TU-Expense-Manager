@@ -46,6 +46,11 @@ class SmsSource {
     return status.isGranted;
   }
 
+  Future<bool> hasPermission() async {
+    if (!isSupported) return false;
+    return (await Permission.sms.status).isGranted;
+  }
+
   /// Live listener for new alerts while the app is in the foreground.
   void listen(void Function(InboxSms sms) onMessage) {
     _listener = onMessage;

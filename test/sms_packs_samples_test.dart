@@ -62,13 +62,40 @@ List<String> packSampleFailures(Directory root) {
         }
       }
     }
+    for (final rule in pack.rules) {
+      final label = 'pack "${pack.id}" rule "${rule.id}"';
+      for (final (i, sample) in rule.samples.indexed) {
+        final sampleLabel = '$label sample $i: ${sample.text}';
+        if (rule.ignore) {
+          if (SmsParser.classify(sample.text) != SmsClass.ignored) {
+            failures.add('$sampleLabel: expected ignored');
+          }
+        } else {
+          failures.addAll(_sampleFailures(sampleLabel, rule.id, sample));
+        }
+      }
+      for (final (i, text) in rule.negatives.indexed) {
+        if (rule.ignore) {
+          if (SmsParser.classify(text) == SmsClass.ignored) {
+            failures.add('$label negative $i: $text: unexpectedly ignored');
+          }
+        } else {
+          final parsed = SmsParser.parse(text);
+          if (parsed != null && parsed.templateId == rule.id) {
+            failures.add(
+              '$label negative $i: $text: parsed as ${rule.id} ${parsed.amount}',
+            );
+          }
+        }
+      }
+    }
   }
   return failures;
 }
 
 List<String> _sampleFailures(
   String label,
-  String templateId,
+  String matchId,
   ({String text, Map<String, Object?> expect}) sample,
 ) {
   final parsed = SmsParser.parse(sample.text);
@@ -80,8 +107,8 @@ List<String> _sampleFailures(
   if (parsed == null) return ['$label: did not parse'];
 
   final failures = <String>[];
-  if (parsed.templateId != templateId) {
-    failures.add('$label: matched template "${parsed.templateId}" instead');
+  if (parsed.templateId != matchId) {
+    failures.add('$label: matched "${parsed.templateId}" instead');
   }
   for (final MapEntry(key: key, value: value) in sample.expect.entries) {
     final comparison = switch (key) {
@@ -91,7 +118,9 @@ List<String> _sampleFailures(
       'ref' => (parsed.reference, value),
       'currency' => (parsed.currency, value),
       'direction' => (parsed.direction.name, value),
-      'date' => (parsed.date, DateTime.parse(value as String)),
+      'date' => (parsed.date, _expectedDate(sample.text, value as String)),
+      'kind' => (parsed.kind.id, value),
+      'echo' => (parsed.echo, value),
       _ => null,
     };
     if (comparison == null) {
@@ -104,6 +133,18 @@ List<String> _sampleFailures(
     }
   }
   return failures;
+}
+
+/// An `expect.date` is the wall-clock time written in the message. When the
+/// message names its zone (`CAT`, or an offset like `+02:00`), the parser turns
+/// it into the device's local time, so the expected value is read in that zone
+/// too; otherwise the test would only pass on a machine set to Rwanda time.
+DateTime _expectedDate(String text, String value) {
+  final offset = RegExp(r'[+-]\d{2}:\d{2}\b').firstMatch(text)?.group(0) ??
+      (RegExp(r'\bCAT\b').hasMatch(text) ? '+02:00' : null);
+  return offset == null
+      ? DateTime.parse(value)
+      : DateTime.parse('$value$offset').toLocal();
 }
 
 const _sampleText =
@@ -149,6 +190,19 @@ Directory _tempDirectory() {
   addTearDown(() {
     root.deleteSync(recursive: true);
   });
+  return root;
+}
+
+Directory _writeRulePack(List<Map<String, Object?>> rules) {
+  final root = _tempDirectory();
+  File(p.join(root.path, 'rules.json')).writeAsStringSync(
+    jsonEncode({
+      'id': 'rw_rules',
+      'country': 'RW',
+      'senders': ['M-Money'],
+      'rules': rules,
+    }),
+  );
   return root;
 }
 
@@ -215,6 +269,72 @@ void main() {
       ..writeAsStringSync(jsonEncode(_rwPack(amount: 2200)));
 
     expect(packSampleFailures(root), isEmpty);
+  });
+
+  test(
+    'correct rule samples and a negative matching a different rule pass',
+    () {
+      const sent = '2200 RWF transferred to JOHN DOE';
+      const received = 'Received 1500 RWF from JOHN DOE';
+      final root = _writeRulePack([
+        {
+          'id': 'sent',
+          'kind': 'transfer_out',
+          'direction': 'debit',
+          'when': ['transferred to'],
+          'defaultMerchant': 'Mobile Money',
+          'echo': true,
+          'samples': [
+            {
+              'text': sent,
+              'expect': {
+                'amount': 2200,
+                'currency': 'RWF',
+                'kind': 'transfer_out',
+                'echo': true,
+              },
+            },
+            {
+              'text': '20 USD transferred to JOHN DOE',
+              'expect': {'currency': 'USD'},
+            },
+          ],
+          'negatives': [received],
+        },
+        {
+          'id': 'received',
+          'direction': 'credit',
+          'when': ['received'],
+          'defaultMerchant': 'Mobile Money',
+        },
+      ]);
+
+      expect(packSampleFailures(root), isEmpty);
+      expect(SmsParser.parse(received)?.templateId, 'received');
+    },
+  );
+
+  test('checks that ignore samples match and ignore negatives do not', () {
+    const ignored = 'Promo notice: paid 2200 RWF to JOHN DOE';
+    const other = 'Your one-time code is 123456';
+    final root = _writeRulePack([
+      {
+        'id': 'promo',
+        'kind': 'ignore',
+        'when': ['promo notice'],
+        'samples': [
+          {'text': ignored, 'expect': {}},
+          {'text': other},
+        ],
+        'negatives': [other, ignored],
+      },
+    ]);
+
+    final failures = packSampleFailures(root);
+    expect(failures, [
+      'pack "rw_rules" rule "promo" sample 1: $other: expected ignored',
+      'pack "rw_rules" rule "promo" negative 1: $ignored: unexpectedly ignored',
+    ]);
   });
 
   test('a missing directory has no failures', () {

@@ -1,0 +1,25 @@
+{
+  "id": "rw_bpr",
+  "country": "RW",
+  "senders": ["BPR Bank"],
+  "paymentType": "BPR Bank",
+  "keywords": ["has been credited"],
+  "rules": [
+    {
+      "id": "bpr_credited",
+      "direction": "credit",
+      "when": ["has been credited", "Your balance"],
+      "defaultMerchant": "BPR Bank",
+      "samples": [
+        {
+          "text": "Dear JOHN DOE, your account 4******XXX has been credited RWF 20.00. Ref: AAACT00000AAAAAAAA on 31 MAR 2026-02:51:04 at BPR Bank. Transaction Charge: RWF 3.00. Notification Charge: RWF 0.00. Your balance is RWF 1,000.00. For inquiry call 2507XXXXXXXX",
+          "expect": {"amount": 20, "fee": 3, "merchant": "BPR Bank", "direction": "credit", "currency": "RWF", "kind": "expense"}
+        },
+        {
+          "text": "RWF25000 has been credited to your account XXXXXXXXXX. Ref: TT00000AAAAACash Deposit Local / BPR MASAKA RWANDA. Your balance is RWF12345.",
+          "expect": {"amount": 25000, "merchant": "BPR Bank", "direction": "credit"}
+        }
+      ]
+    }
+  ]
+}

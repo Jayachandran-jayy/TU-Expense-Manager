@@ -1,110 +1,242 @@
 {
   "id": "rw_mtn_momo",
   "country": "RW",
-  "senders": ["M-Money"],
-  "keywords": ["received", "transferred", "payment of", "FT Id", "TxId"],
-  "strip": ["^\\*16\\d\\*S\\*", "\\*EN#$"],
-  "templates": [
+  "senders": ["M-Money", "MoMo", "MobileMoney", "MoKash", "Mokash"],
+  "paymentType": "MoMo",
+  "keywords": ["transferred to", "payment of", "withdrawn", "Financial Transaction Id", "FT Id", "TxId"],
+  "strip": ["^\\*\\d+\\*(?:[SR]\\*)?", "\\d{5}(?:-\\d{5}){3}", "[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}", "\\s*\\*EN#*\\s*$"],
+  "rules": [
     {
-      "id": "momo_sent",
+      "id": "momo_failed",
+      "kind": "ignore",
+      "when": ["with token and ET Id", "FAILED at"],
+      "samples": [
+        {"text": "TransactionId: 30000000001 Your payment of 3000 RWF to JOHN DOE with token and ET Id:  FAILED at 2026-08-14T01:38:54.219+02:00.Fee:20 RWF. Balance 12345 RWF."}
+      ]
+    },
+    {
+      "id": "momo_fraud_warning",
+      "kind": "ignore",
+      "when": ["be aware of fraudsters"],
+      "samples": [
+        {"text": "Please be aware of fraudsters calling or sending you SMS that you have received money and asking you to dial a number for a cash reversal. Call 144 to report to us."}
+      ]
+    },
+    {
+      "id": "momo_double_check",
+      "kind": "ignore",
+      "when": ["be careful not to mislead"],
+      "samples": [
+        {"text": "Dear customer, be careful not to mislead the money you have sent or paid.?Double check the code, and the names you want to send to before Performing MoMo transaction."}
+      ]
+    },
+    {
+      "id": "momo_transfer_failed",
+      "kind": "ignore",
+      "when": ["has failed at"],
+      "samples": [
+        {"text": "*143*TxId:30000000002*S*Your payment of 4000 RWF to IREMBO with token  has failed at 2025-10-03 08:23:01. Message: - -. *EN#"},
+        {"text": "Your transfer of 2000000 RWF to JOHN DOE (2507XXXXXXXX) has failed at 2025-10-10 12:37:03. Message: . Financial Transaction Id: 30000000003.}."}
+      ]
+    },
+    {
+      "id": "momo_advance_used",
+      "kind": "ignore",
+      "when": ["You have used", "from MoMoAdvance"],
+      "samples": [
+        {"text": "You have used 2100 RWF on FRI:XXXXXXX/MM with access fee 68 RWF on 2026-03-13 11:21:59 from MoMoAdvance. Your available overdraft balance is 4000 RWF. Financial transaction id: 30000000004."}
+      ]
+    },
+    {
+      "id": "momo_advance_repaid",
+      "kind": "ignore",
+      "when": ["has been repaid from your account"],
+      "samples": [
+        {"text": "The amount 3632 RWF has been repaid from your account FRI:XXXXXXX/MM on 2025-09-08 18:02:27. Financial transaction id: 30000000005."}
+      ]
+    },
+    {
+      "id": "momo_transfer",
       "direction": "debit",
-      "pattern": "{amount}\\s*{currency} transferred to {merchant} \\([^)]*\\) at {date}\\s*\\.Fee:\\s*{fee}\\s*RWF\\..*",
+      "when": ["RWF transferred to"],
+      "merchant": ["transferred to {merchant} ("],
       "samples": [
         {
-          "text": "*165*S*2200 RWF transferred to JOHN DOE (2507XXXXXXXX) at 2026-11-18 09:41:15 .Fee: 100RWF.Balance: 12345RWF.Dial *182*1*3# and send money abroad *EN#",
-          "expect": {
-            "amount": 2200,
-            "fee": 100,
-            "merchant": "JOHN DOE",
-            "direction": "debit",
-            "currency": "RWF",
-            "ref": "",
-            "date": "2026-11-18T09:41:15"
-          }
+          "text": "*165*S*2400 RWF transferred to JANE DOE (2507XXXXXXXX) from XXXXXXX at 2024-07-18 12:38:38 . Fee was: 100 RWF. New balance: 12345 RWF. Kugura ama inite cg interineti kuri MoMo, Kanda *182*2*1# .*EN#",
+          "expect": {"amount": 2400, "fee": 100, "merchant": "JANE DOE", "direction": "debit", "currency": "RWF", "ref": "", "date": "2024-07-18T12:38:38", "kind": "expense"}
+        },
+        {
+          "text": "*165*S*800 RWF transferred to JOHN DOE (2507XXXXXXXX) at 2026-01-23 17:04:39 .Fee : 20 RWF. Balance: 12345 RWF. *EN##",
+          "expect": {"amount": 800, "fee": 20, "merchant": "JOHN DOE", "direction": "debit", "date": "2026-01-23T17:04:39"}
+        },
+        {
+          "text": "*165*S*26000 RWF transferred to JOHN DOE (2507XXXXXXXX) at 2026-03-29 16:07:26 .Fee: 250RWF.Balance: 12345RWF.Dial *182*1*3# and send money abroad *EN#",
+          "expect": {"amount": 26000, "fee": 250, "merchant": "JOHN DOE", "direction": "debit", "date": "2026-03-29T16:07:26"}
         }
       ],
-      "negatives": [
-        "*131*S*Your MoMo balance is 12345 RWF. Dial *182*6*1# for more.*EN#"
+      "negatives": ["*131*S*Your MoMo balance is 12345 RWF. Dial *182*6*1# for more.*EN#"]
+    },
+    {
+      "id": "momo_bank_in_b2c",
+      "kind": "transfer_in",
+      "direction": "credit",
+      "when": ["You have received", "B2C"],
+      "merchant": ["from {merchant} ("],
+      "samples": [
+        {
+          "text": "You have received 135000 RWF from JOHN  DOE JOHN  DOE (*********XXX) on your mobile money account at 2025-06-07 13:40:45. Message from sender: Transfer from JOHN  DOE-2507XXXXXXXX Equity B2C. Your new balance:150000 RWF. Financial Transaction Id: 30000000006.",
+          "expect": {"amount": 135000, "fee": null, "merchant": "JOHN DOE JOHN DOE", "direction": "credit", "ref": "30000000006", "date": "2025-06-07T13:40:45", "kind": "transfer_in"}
+        }
+      ]
+    },
+    {
+      "id": "momo_bank_in_fsp",
+      "kind": "transfer_in",
+      "direction": "credit",
+      "when": ["You have received", "FSP:"],
+      "merchant": ["from {merchant} ("],
+      "samples": [
+        {
+          "text": "You have received 70000 RWF from JANE DOE (*********XXX) at 2026-11-15 17:28:02. Message from sender: Sender:JANE DOE,AcctId:XXXXXXXXXXXXXXXX,FSPId:015,FSP:AccessBank. Balance:50000 RWF. FT Id: 30000000007.",
+          "expect": {"amount": 70000, "merchant": "JANE DOE", "direction": "credit", "ref": "30000000007", "date": "2026-11-15T17:28:02", "kind": "transfer_in"}
+        }
+      ]
+    },
+    {
+      "id": "momo_bank_in_plc",
+      "kind": "transfer_in",
+      "direction": "credit",
+      "when": ["You have received", "BANK", "PLC ("],
+      "merchant": ["from {merchant} ("],
+      "samples": [
+        {
+          "text": "You have received 35000 RWF from ACCESS BANK RWANDA PLC (*********XXX) on your mobile money account at 2024-07-05 15:29:03. Message from sender: JOHN DOE. Your new balance:40000 RWF. Financial Transaction Id: 30000000008.",
+          "expect": {"amount": 35000, "merchant": "ACCESS BANK RWANDA PLC", "direction": "credit", "ref": "30000000008", "kind": "transfer_in"}
+        }
       ]
     },
     {
       "id": "momo_received",
       "direction": "credit",
-      "pattern": "You have received {amount}\\s*{currency} from {merchant} \\([^)]*\\) at {date}\\..*?\\bFT Id:\\s*{ref}\\..*",
+      "when": ["You have received"],
+      "unless": ["bonus"],
+      "merchant": ["from {merchant} ("],
       "samples": [
         {
-          "text": "You have received 70000 RWF from JANE DOE (*********123) at 2026-11-15 17:28:02. Message from sender: Sender:JANE DOE,AcctId:XXXXXXXXXXXXXXXX,FSPId:015,FSP:AccessBank. Balance:50000 RWF. FT Id: 30000000001.",
-          "expect": {
-            "amount": 70000,
-            "fee": null,
-            "merchant": "JANE DOE",
-            "direction": "credit",
-            "currency": "RWF",
-            "ref": "30000000001",
-            "date": "2026-11-15T17:28:02"
-          }
+          "text": "You have received 70000 RWF from JANE DOE (*********XXX) at 2026-08-18 21:04:58. Balance:230000 RWF. FT Id: 30000000009",
+          "expect": {"amount": 70000, "fee": null, "merchant": "JANE DOE", "direction": "credit", "currency": "RWF", "ref": "30000000009", "date": "2026-08-18T21:04:58", "kind": "expense"}
+        },
+        {
+          "text": "*165*R*You have received 4800 RWF from JANE DOE (2507XXXXXXXX) on your mobile money account at 2023-06-20 20:13:44 . Your new balance:49000 RWF.Message from sender . Kugura ama inite cg interineti kuri MoMo, Kanda *182*2*1# .*EN#",
+          "expect": {"amount": 4800, "merchant": "JANE DOE", "direction": "credit", "date": "2023-06-20T20:13:44"}
         }
       ],
-      "negatives": [
-        "Your MTN MoMo one-time code is 482913. Do not share it."
-      ]
+      "negatives": ["Thank you for using MoMo, you have received a bonus of 20.00 Frw airtime to be used to call all MTN numbers. This bonus expires at 23:59:59."]
     },
     {
-      "id": "momo_airtime",
+      "id": "momo_bank_pull",
+      "kind": "transfer_out",
       "direction": "debit",
-      "pattern": "Y'ello, A transaction of {amount}\\s*{currency} by {merchant} was completed at {date}\\..*?\\bFee\\s+{fee}\\s*RWF\\.\\s*FT Id:\\s*{ref}\\..*",
+      "when": ["You have transferred", "from your mobile money account"],
+      "merchant": ["RWF to {merchant} ("],
       "samples": [
         {
-          "text": "*164*S*Y'ello, A transaction of 50 RWF by Voice Pack MTN was completed at 2026-11-11 09:32:45. Balance:20000 RWF. Fee  0 RWF. FT Id: 30000000002. ET  Id: 10000000000000001.*EN#",
-          "expect": {
-            "amount": 50,
-            "fee": 0,
-            "merchant": "Voice Pack MTN",
-            "direction": "debit",
-            "currency": "RWF",
-            "ref": "30000000002",
-            "date": "2026-11-11T09:32:45"
-          }
-        }
-      ],
-      "negatives": [
-        "Dial *182*7*1# to buy a 1000 RWF bundle and get 20% bonus!"
-      ]
-    },
-    {
-      "id": "momo_merchant",
-      "direction": "debit",
-      "pattern": "TxId:\\s*{ref}\\*S\\*Your payment of {amount}\\s*{currency} to {merchant} was completed at {date}\\..*?\\bFee\\s+{fee}\\s*RWF\\..*",
-      "samples": [
-        {
-          "text": "TxId:30000000003*S*Your payment of 2,200 RWF to ALICE 1234567 was completed at 2026-11-11 00:01:01.  Balance: 50,000 RWF. Fee 0 RWF.*EN#",
-          "expect": {
-            "amount": 2200,
-            "fee": 0,
-            "merchant": "ALICE 1234567",
-            "direction": "debit",
-            "currency": "RWF",
-            "ref": "30000000003",
-            "date": "2026-11-11T00:01:01"
-          }
+          "text": "You have transferred 20000 RWF to JOHN DOE (2507XXXXXXXX) from your mobile money account XXXXXXXXXXXXX equity.bank at 2025-04-09 19:36:20. Your new balance:  . Message from sender: . Message to receiver: . Financial Transaction Id: 30000000010.",
+          "expect": {"amount": 20000, "merchant": "JOHN DOE", "direction": "debit", "ref": "30000000010", "date": "2025-04-09T19:36:20", "kind": "transfer_out"}
         }
       ]
     },
     {
-      "id": "momo_other_network",
+      "id": "momo_payment",
       "direction": "debit",
-      "pattern": "TransactionId:\\s*{ref} Your payment of {amount}\\s*{currency} to {merchant} at .*? with token and ET Id:.*?\\bSUCCESSFUL at {date}\\.Fee:\\s*{fee}\\s*RWF\\..*",
+      "when": ["Your payment of"],
+      "unless": ["FAILED"],
+      "merchant": ["RWF to {merchant} at Airtel with token", "RWF to {merchant} with token", "RWF to {merchant} (", "RWF to {merchant} has been completed", "RWF to {merchant} was completed", "RWF to {merchant} at "],
       "samples": [
         {
-          "text": "TransactionId: 30000000004 Your payment of 1000 RWF to JOHN DOE at Airtel with token and ET Id:  SUCCESSFUL at 2026-11-10T13:09:50.927+02:00.Fee:20 RWF. Balance 10000 RWF.",
-          "expect": {
-            "amount": 1000,
-            "fee": 20,
-            "merchant": "JOHN DOE",
-            "direction": "debit",
-            "currency": "RWF",
-            "ref": "30000000004"
-          }
+          "text": "*162*TxId:30000000011*S*Your payment of 100 RWF to Airtime with token  has been completed at 2023-04-23 16:17:59. Fee was 0 RWF. Your new balance: 9000 RWF . Message: - -. *EN#",
+          "expect": {"amount": 100, "fee": 0, "merchant": "Airtime", "direction": "debit", "ref": "30000000011", "date": "2023-04-23T16:17:59", "kind": "expense"}
+        },
+        {
+          "text": "TransactionId: 30000000012 Your payment of 1500 RWF to JOHN DOE at Airtel with token and ET Id:  SUCCESSFUL at 2026-11-03T22:17:50.158+02:00.Fee:20 RWF. Balance 12345 RWF.",
+          "expect": {"amount": 1500, "fee": 20, "merchant": "JOHN DOE", "direction": "debit", "ref": "30000000012"}
+        },
+        {
+          "text": "*162*TxId:30000000013*S*Your payment of 5000 RWF to MTN Cash Power with token 12345-12345-12345-12345 and ET Id: 12345-12345-12345-12345 00000000-0000-0000-0000-000000000000 was completed at 2026-10-30 19:02:17. Fee 0 RWF. Balance: 40000 RWF . Message: - Electricity units: 11.5kwH.. *EN#",
+          "expect": {"amount": 5000, "fee": 0, "merchant": "MTN Cash Power", "direction": "debit", "ref": "30000000013", "date": "2026-10-30T19:02:17"}
+        }
+      ]
+    },
+    {
+      "id": "momo_yello_payment",
+      "direction": "debit",
+      "when": ["A transaction of", "RWF by"],
+      "unless": ["failed"],
+      "merchant": ["RWF by {merchant} on your", "RWF by {merchant} was"],
+      "samples": [
+        {
+          "text": "*164*S*Y'ello, A transaction of 5000 RWF by Data Bundle MTN was completed at 2026-02-23 09:19:14. Balance:3000 RWF. Fee  0 RWF. FT Id: 30000000014. ET  Id: 10000000000000001.*EN#",
+          "expect": {"amount": 5000, "fee": 0, "merchant": "Data Bundle MTN", "direction": "debit", "ref": "30000000014", "date": "2026-02-23T09:19:14"}
+        },
+        {
+          "text": "*164*S*Y'ello,A transaction of 200 RWF by MTN RWANDACELL  LIMITED on your MOMO account was successfully completed at 2025-06-16 17:50:40. Message from debit receiver: . Your new balance:90000 RWF. Fee was 0 RWF. Financial Transaction Id: 30000000015. External Transaction Id: 10000000000000002.*EN#",
+          "expect": {"amount": 200, "fee": 0, "merchant": "MTN RWANDACELL LIMITED", "direction": "debit", "ref": "30000000015", "date": "2025-06-16T17:50:40"}
+        }
+      ]
+    },
+    {
+      "id": "momo_refund",
+      "direction": "credit",
+      "when": ["has successfully refunded"],
+      "merchant": ["Y'ello, {merchant} has successfully refunded"],
+      "samples": [
+        {
+          "text": "*165*R*Y'ello, MTN RWANDACELL  LIMITED has successfully refunded 500 RWF to your mobile money account at 2025-02-17 23:56:18. Message from refunder: Optional.absent(). Your new balance:3000 RWF.Thank you for using MTN MobileMoney.*EN#",
+          "expect": {"amount": 500, "merchant": "MTN RWANDACELL LIMITED", "direction": "credit", "date": "2025-02-17T23:56:18"}
+        }
+      ]
+    },
+    {
+      "id": "momo_reversed",
+      "direction": "credit",
+      "when": ["has been reversed"],
+      "merchant": ["transaction to {merchant} ("],
+      "samples": [
+        {
+          "text": "*143*S*Your transaction to JANE DOE (2507XXXXXXXX) with 2300 RWF has been reversed at 2025-05-13 10:43:23. Your new balance is 3000 RWF. .Thank you for using MTN MobileMoney.*EN#",
+          "expect": {"amount": 2300, "merchant": "JANE DOE", "direction": "credit", "date": "2025-05-13T10:43:23"}
+        }
+      ]
+    },
+    {
+      "id": "momo_adjustment",
+      "direction": "credit",
+      "when": ["An adjustment has been made", "added to your"],
+      "defaultMerchant": "MoMo adjustment",
+      "samples": [
+        {
+          "text": "An adjustment has been made and 965000 RWF has been added to your mobile money account XXXXXXX at 2025-11-05 17:27:48. Message: Adjustment. Your NEW BALANCE: 1000000 RWF. Financial Transaction Id: 30000000016*EN#",
+          "expect": {"amount": 965000, "merchant": "MoMo adjustment", "direction": "credit", "ref": "30000000016"}
+        }
+      ]
+    },
+    {
+      "id": "momo_cash_out",
+      "direction": "debit",
+      "when": ["via agent:", "withdrawn"],
+      "merchant": ["via agent: {merchant} - (", "via agent: {merchant} ("],
+      "samples": [
+        {
+          "text": "You have via agent: JANE DOE - (*********XXX), withdrawn 10000 RWF at 2026-06-21 09:33:56 Balance: 6000 RWF. Fee: 275 RWF. FT Id: 30000000017.",
+          "expect": {"amount": 10000, "fee": 275, "merchant": "JANE DOE", "direction": "debit", "ref": "30000000017", "date": "2026-06-21T09:33:56", "kind": "expense"}
+        },
+        {
+          "text": "You JOHN DOE (*********XXX) have via agent: JANE DOE (2507XXXXXXXX), withdrawn 10000 RWF from your mobile money account: XXXXXXX at 2024-07-07 12:57:17 and you can now collect your money in cash. Your new balance: 140000 RWF. Fee paid: 275 RWF. Message from agent: 1. Financial Transaction Id: 30000000018.",
+          "expect": {"amount": 10000, "fee": 275, "merchant": "JANE DOE", "direction": "debit", "ref": "30000000018"}
+        },
+        {
+          "text": "*153*TxId:30000000019*S* JOHN DOE (2507XXXXXXXX) has via agent: JANE DOE (2507XXXXXXXX), withdrawn 15000 RWF from your mobile money account: XXXXXXX at 2023-02-06 18:14:04 and you can now collect your money in cash. Your new balance: 14000 RWF. Fee paid: 350 RWF. Message from agent: 1. *EN#",
+          "expect": {"amount": 15000, "fee": 350, "merchant": "JANE DOE", "direction": "debit", "ref": "30000000019", "date": "2023-02-06T18:14:04"}
         }
       ]
     }

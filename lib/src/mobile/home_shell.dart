@@ -161,28 +161,30 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   List<ExpenseCategory> _categories = <ExpenseCategory>[];
   bool _loading = true;
   bool _scanning = false;
+  bool _refreshingSms = false;
   List<UnaddedSms> _unaddedSms = const <UnaddedSms>[];
 
-  Future<void> _fetchUnadded({bool reparse = false}) async {
+  Future<int> _fetchUnadded({bool reparse = false}) async {
+    var added = 0;
     if (reparse) {
       final existing = await _db.unaddedSms();
-      var updated = false;
       for (final msg in existing) {
         final parsed = SmsParser.parse(msg.body, receivedAt: msg.receivedAt);
         if (parsed != null) {
           final id = await _db.insertParsed(parsed);
           if (id > 0) {
             await _db.deleteUnaddedSms(msg.id);
-            updated = true;
+            added++;
           }
         }
       }
-      if (updated) {
+      if (added > 0) {
         _transactions = await _db.transactions();
       }
     }
     final msgs = await _db.unaddedSms();
     if (mounted) setState(() => _unaddedSms = msgs);
+    return added;
   }
   bool _isStartingSms = true;
   bool _smsListening = false;
@@ -330,6 +332,11 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     AutoSync.instance.nudge();
   }
 
+  Future<void> _onPullToRefresh() async {
+    await _load();
+    unawaited(_refreshSms());
+  }
+
   // -------------------------------------------------------------------------
   // SMS INTAKE
   // -------------------------------------------------------------------------
@@ -422,6 +429,35 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
       _fetchUnadded();
     } finally {
       _isStartingSms = false;
+    }
+  }
+
+  /// Catches up on SMS one pull-to-refresh at a time, in the background so the
+  /// refresh indicator can finish while the scan runs.
+  Future<void> _refreshSms() async {
+    if (_refreshingSms) return;
+    _refreshingSms = true;
+    try {
+      if (!_sms.isSupported || !await _sms.hasPermission()) return;
+
+      var added = 0;
+      if (await _db.smsEngineVersion() != kSmsEngineVersion) {
+        final full = await _scan(since: null);
+        if (full != null) {
+          added += full.added;
+          await _db.setSmsEngineVersion(kSmsEngineVersion);
+        }
+      } else {
+        final result = await _scan(since: await _db.lastScannedSmsDate());
+        added += result?.added ?? 0;
+      }
+      added += await _fetchUnadded(reparse: true);
+      await _load();
+      if (added > 0) _toast('Added $added transaction(s) from SMS');
+    } catch (e, st) {
+      debugPrint('SMS refresh failed: $e\n$st');
+    } finally {
+      _refreshingSms = false;
     }
   }
 
@@ -1808,7 +1844,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                 loading: _loading,
                 onMonthsChanged: (Set<YearMonth> m) =>
                     setState(() => _dashboardMonths = m),
-                onRefresh: _load,
+                onRefresh: _onPullToRefresh,
               ),
               TransactionsTab(
                 entries: view.visible,
@@ -1829,7 +1865,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                 onFiltersChanged: (LedgerFilters f) =>
                     setState(() => _filters = f),
                 onSortChanged: (LedgerSort s) => setState(() => _sort = s),
-                onRefresh: _load,
+                onRefresh: _onPullToRefresh,
                 onTap: _openTransaction,
                 onToggleSelected: _toggleSelected,
                 onDelete: (ExpenseTxn txn) => _delete(<ExpenseTxn>[txn]),
@@ -1843,7 +1879,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
                 money: _money,
                 loading: _loading,
                 onMonthChanged: (YearMonth m) => setState(() => _budgetMonth = m),
-                onRefresh: _load,
+                onRefresh: _onPullToRefresh,
                 onSetBudget: _setCategoryBudget,
                 onViewCategoryTransactions: _viewCategoryTransactions,
               ),

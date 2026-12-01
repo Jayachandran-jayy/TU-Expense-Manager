@@ -152,10 +152,10 @@ void main() {
       SmsParser.region = pack.country;
       SmsParser.currency = CurrencyProfile.byCountry(pack.country)!.code;
       SmsParser.registerPacks([pack]);
-      final sample = pack.templates
-          .singleWhere((entry) => entry.template.id == 'equity_sent')
+      final sample = pack.rules
+          .singleWhere((rule) => rule.id == 'equity_sent')
           .samples
-          .single;
+          .first;
 
       final parsed = SmsParser.parse(sample.text);
       expect(parsed?.templateId, 'equity_sent');

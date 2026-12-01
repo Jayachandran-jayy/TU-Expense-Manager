@@ -1,0 +1,84 @@
+{
+  "id": "rw_airtel_money",
+  "country": "RW",
+  "senders": ["AirtelMoney", "AIRTELMONEY", "Airtel Money"],
+  "paymentType": "Airtel Money",
+  "keywords": ["Purchase of Bundle", "Money successfully sent"],
+  "strip": ["[A-Z]{2}\\d{6}\\.\\d{4}\\.[A-Z]\\d{5}", "\\s*\\*EN#*\\s*$"],
+  "rules": [
+    {
+      "id": "airtel_failed",
+      "kind": "ignore",
+      "when": ["Transaction failed"],
+      "samples": [
+        {"text": "Transaction failed. Transaction value is higher than your current balance.TXN ID MP000000.0000.D00000"}
+      ]
+    },
+    {
+      "id": "airtel_bundle",
+      "direction": "debit",
+      "when": ["Purchase of Bundle", "successful"],
+      "defaultMerchant": "Airtel bundle",
+      "samples": [
+        {
+          "text": "*150* TXN ID MP000000.0000.A00000*S Your NEW BALANCE is Rwf 0. Purchase of Bundle of Rwf 300 successful. *EN#",
+          "expect": {"amount": 300, "fee": null, "merchant": "Airtel bundle", "direction": "debit", "currency": "RWF", "kind": "expense"}
+        },
+        {
+          "text": "*150* TXN ID MP000000.0000.E00000*S Your NEW BALANCE is Rwf 300. Purchase of Bundle of Rwf 700 successful. *EN#",
+          "expect": {"amount": 700, "direction": "debit"}
+        }
+      ]
+    },
+    {
+      "id": "airtel_merchant",
+      "direction": "debit",
+      "when": ["Transaction of", "successful", "NEW BALANCE"],
+      "merchant": ["to {merchant} bought via", "to {merchant} - "],
+      "samples": [
+        {
+          "text": "*161*TXN ID (MP000000.0000.B00000)*S*Transaction of RWF 700 to Bundles bought via AM Internal Test Merchant - 20207 successful. Your NEW BALANCE is RWF 600. *EN#",
+          "expect": {"amount": 700, "merchant": "Bundles", "direction": "debit"}
+        },
+        {
+          "text": "*161*TXN ID (MP000000.0000.D00000)*S*Transaction of RWF 500 to E Kash App - 730498 successful. Your NEW BALANCE is RWF 400. *EN#",
+          "expect": {"amount": 500, "merchant": "E Kash App", "direction": "debit"}
+        }
+      ]
+    },
+    {
+      "id": "airtel_received",
+      "direction": "credit",
+      "when": ["You have received RWF", "NEW BALANCE"],
+      "merchant": ["from {merchant} in MTN", "from {merchant}.Your NEW"],
+      "samples": [
+        {
+          "text": "*151*Txn ID CI000000.0000.E00000*R* You have received RWF 1500 from JOHN DOE 2507XXXXXXXX in MTN Rwanda.Your NEW BALANCE isRWF 1700. *EN#",
+          "expect": {"amount": 1500, "fee": null, "merchant": "JOHN DOE", "direction": "credit", "currency": "RWF", "kind": "expense"}
+        },
+        {
+          "text": "151TID CI000000.0000.A00000R You have received RWF 1000 from JOHN DOE 2507XXXXXXXX in MTN Rwanda.Your NEW BALANCE is RWF 1200.",
+          "expect": {"amount": 1000, "merchant": "JOHN DOE", "direction": "credit", "currency": "RWF"}
+        }
+      ],
+      "negatives": ["*135*R*You have received 10000 RWF from JANE DOE (2507XXXXXXXX) on your mobile money account at 2023-05-14 13:52:21. Message from sender: 1.Your new balance:12345 RWF.Thank you for using MTN MobileMoney.*EN#"]
+    }
+  ],
+  "templates": [
+    {
+      "id": "airtel_sent",
+      "direction": "debit",
+      "pattern": ".*?Money successfully sent to {merchant} \\S+ in .*?\\.\\s*(?:Amount|Amt) {amount}\\.\\s*CHARGES Rwf {fee}\\..*",
+      "samples": [
+        {
+          "text": "*165* TXN ID MP000000.0000.D00000*S* Money successfully sent to JANE DOE 07XXXXXXXX in MTN . Amount 500. CHARGES Rwf 0. Your NEW BALANCE is Rwf 400. *EN#",
+          "expect": {"amount": 500, "fee": 0, "merchant": "JANE DOE", "direction": "debit"}
+        },
+        {
+          "text": "*165* TID MP000000.0000.A00000*S* Money successfully sent to JOHN DOE 07XXXXXXXX in MTN . Amt 10. CHARGES Rwf 20. NEW BAL is Rwf 170.. *EN#",
+          "expect": {"amount": 10, "fee": 20, "merchant": "JOHN DOE", "direction": "debit"}
+        }
+      ]
+    }
+  ]
+}
